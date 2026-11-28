@@ -314,7 +314,10 @@
       line-height: 1.0;
       z-index: 2;
       pointer-events: auto;
+      cursor: text;
     }
+
+    body.sel-dragging, body.sel-dragging * { cursor: text !important; }
 
     .textLayer span,
     .textLayer br {
@@ -3304,6 +3307,118 @@
       applyUiSize(UI_ORDER[(UI_ORDER.indexOf(uiSizeKey) + 1) % UI_ORDER.length], true);
     });
     applyUiSize(uiSizeKey, false);
+
+    /* ============================================================================
+       SELECCIÓN CONTINUA DE TEXTO EN PDF
+       Se puede empezar a arrastrar desde cualquier punto de la página (huecos entre
+       palabras, interlineado, márgenes): se toma el texto más cercano al cursor.
+       ============================================================================ */
+    (function () {
+      let dragging = false;
+      let anchor = null;
+      let layer = null;
+      let cache = null;      // [{el, rect}] de la capa activa
+      let lastEvt = null;
+      let rafId = 0;
+
+      function buildCache() {
+        cache = [];
+        layer.querySelectorAll('span').forEach(el => {
+          if (!el.firstChild || !el.textContent) return;
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) cache.push({ el, rect: r });
+        });
+      }
+
+      function caretAt(x, y) {
+        if (!cache) buildCache();
+        if (!cache.length) return null;
+
+        let best = null, bestD = Infinity;
+        for (const c of cache) {
+          const r = c.rect;
+          const dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+          const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+          const d = dy * dy * 3 + dx * dx;   // pesa más la distancia vertical: prioriza la misma línea
+          if (d < bestD) { bestD = d; best = c; }
+        }
+        if (!best) return null;
+
+        const r = best.rect;
+        const cx = Math.min(Math.max(x, r.left + 1), r.right - 1);
+        const cy = Math.min(Math.max(y, r.top + 1), r.bottom - 1);
+
+        let node = null, offset = 0;
+        if (document.caretPositionFromPoint) {
+          const pos = document.caretPositionFromPoint(cx, cy);
+          if (pos) { node = pos.offsetNode; offset = pos.offset; }
+        } else if (document.caretRangeFromPoint) {
+          const rg = document.caretRangeFromPoint(cx, cy);
+          if (rg) { node = rg.startContainer; offset = rg.startOffset; }
+        }
+        if (!node || !best.el.contains(node)) {
+          const tn = best.el.firstChild;
+          const len = (tn.textContent || '').length;
+          node = tn;
+          offset = Math.round(Math.min(1, Math.max(0, (cx - r.left) / r.width)) * len);
+        }
+        return { node, offset };
+      }
+
+      function updateFocus() {
+        rafId = 0;
+        if (!dragging || !lastEvt) return;
+        const f = caretAt(lastEvt.clientX, lastEvt.clientY);
+        if (f && anchor) {
+          try {
+            window.getSelection().setBaseAndExtent(anchor.node, anchor.offset, f.node, f.offset);
+          } catch (_) {}
+        }
+      }
+
+      function onMove(e) {
+        lastEvt = e;
+        if (!rafId) rafId = requestAnimationFrame(updateFocus);
+      }
+
+      function onUp(e) {
+        lastEvt = e;
+        updateFocus();
+        dragging = false;
+        cache = null;
+        document.body.classList.remove('sel-dragging');
+        window.removeEventListener('mousemove', onMove, true);
+        window.removeEventListener('mouseup', onUp, true);
+      }
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.detail > 1 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const l = target.closest('.textLayer');
+        if (!l || target.closest('.free-text-box') || target.closest('input, textarea, button')) return;
+
+        layer = l;
+        cache = null;
+        const a = caretAt(e.clientX, e.clientY);
+        if (!a) return;           // página sin texto (escaneada): comportamiento normal
+
+        e.preventDefault();       // evita la selección nativa, que solo funciona sobre las letras
+        anchor = a;
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        try { sel.collapse(a.node, a.offset); } catch (_) {}
+
+        dragging = true;
+        lastEvt = e;
+        document.body.classList.add('sel-dragging');
+        window.addEventListener('mousemove', onMove, true);
+        window.addEventListener('mouseup', onUp, true);
+      });
+
+      // Si la página se desplaza mientras se arrastra, hay que recalcular posiciones
+      viewport.addEventListener('scroll', () => { if (dragging) cache = null; }, { passive: true });
+    })();
 
     renderLibrary();
   </script>
