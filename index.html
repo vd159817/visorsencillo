@@ -630,6 +630,21 @@
     #comment-modal-input { font-size: calc(14px * var(--ui-zoom)); }
     #comment-modal button { font-size: calc(12px * var(--ui-zoom)); padding: calc(6px * var(--ui-zoom)) calc(14px * var(--ui-zoom)); }
 
+    /* ===== Marcador de progreso (borde izquierdo) ===== */
+    #progress-marker {
+      display: none;
+      position: fixed;
+      left: env(safe-area-inset-left, 0px);
+      top: 0;
+      width: 4px;
+      height: 1cm;
+      border-radius: 0 3px 3px 0;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0.85;
+      will-change: transform;
+    }
+
     /* ===== Ir a página / buscar texto ===== */
     #goto-popup {
       display: none;
@@ -775,6 +790,8 @@
 
   <!-- Indicador de página minimalista -->
   <div id="page-pill" title="Clic o Ctrl+G: ir a una página o buscar texto">Sin documento</div>
+
+  <div id="progress-marker" aria-hidden="true"></div>
 
   <div id="goto-popup">
     <div class="gp-row">
@@ -1499,6 +1516,9 @@
         relY = aRect.height > 0 ? (targetY - aRect.top) / aRect.height : 0.5;
       }
 
+      // Subrayados y comentarios usan porcentajes: solo las notas de texto libre dependen del zoom
+      const pagesWithFreeText = new Set(state.annotations.freeTexts.map(f => f.page));
+
       wrappers.forEach(wrapper => {
         const pageNum = Number(wrapper.dataset.page);
         const base = state.pageBaseDimensions[pageNum - 1];
@@ -1529,7 +1549,7 @@
         }
 
         const annLayer = wrapper.querySelector('.annotationLayer');
-        if (annLayer) {
+        if (annLayer && pagesWithFreeText.has(pageNum)) {
           renderPageAnnotations(pageNum, annLayer);
         }
       });
@@ -1635,7 +1655,11 @@
       try {
         const page = await state.pdfDoc.getPage(pageNum);
         const vp = page.getViewport({ scale: state.scale });
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const MAX_PIXELS = 16000000;   // evita lienzos gigantes con mucho zoom
+        if (vp.width * vp.height * dpr * dpr > MAX_PIXELS) {
+          dpr = Math.max(1, Math.sqrt(MAX_PIXELS / (vp.width * vp.height)));
+        }
 
         const offscreen = document.createElement('canvas');
         offscreen.width = Math.floor(vp.width * dpr);
@@ -1710,6 +1734,7 @@
     }
 
     function updatePageIndicator() {
+      scheduleProgress();
       if (!state.pdfDoc) {
         pagePill.textContent = 'Sin documento';
         return;
@@ -2876,11 +2901,22 @@
       }
     });
 
+    const wheelZoom = { factor: 1, raf: 0, x: 0, y: 0 };
     viewport.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08;
-        setZoom(state.scale * factor, e.clientX, e.clientY);
+        // Varias ruedas en el mismo cuadro se juntan en un solo cambio de zoom
+        wheelZoom.factor *= e.deltaY < 0 ? 1.08 : 1 / 1.08;
+        wheelZoom.x = e.clientX;
+        wheelZoom.y = e.clientY;
+        if (!wheelZoom.raf) {
+          wheelZoom.raf = requestAnimationFrame(() => {
+            const f = wheelZoom.factor;
+            wheelZoom.factor = 1;
+            wheelZoom.raf = 0;
+            setZoom(state.scale * f, wheelZoom.x, wheelZoom.y);
+          });
+        }
         return;
       }
       if (state.scale > state.minScale + 0.005) {
@@ -3324,7 +3360,7 @@
       function buildCache() {
         cache = [];
         layer.querySelectorAll('span').forEach(el => {
-          if (!el.firstChild || !el.textContent) return;
+          if (!el.firstChild || el.firstChild.nodeType !== 3 || !el.textContent) return;
           const r = el.getBoundingClientRect();
           if (r.width > 0 && r.height > 0) cache.push({ el, rect: r });
         });
@@ -3391,8 +3427,150 @@
         window.removeEventListener('mouseup', onUp, true);
       }
 
+
+      /* ---------- Palabra / línea / párrafo a partir de las cajas de texto ---------- */
+      function makeLine(spans) {
+        let top = Infinity, bottom = -Infinity, left = Infinity, right = -Infinity, hs = 0;
+        spans.forEach(c => {
+          top = Math.min(top, c.rect.top); bottom = Math.max(bottom, c.rect.bottom);
+          left = Math.min(left, c.rect.left); right = Math.max(right, c.rect.right);
+          hs += c.rect.height;
+        });
+        return { spans, top, bottom, left, right, h: hs / spans.length };
+      }
+
+      function buildLines() {
+        if (!cache) buildCache();
+        const items = cache.slice().sort((a, b) => (a.rect.top + a.rect.bottom) - (b.rect.top + b.rect.bottom));
+        const bands = [];
+        for (const c of items) {
+          const cy = (c.rect.top + c.rect.bottom) / 2;
+          const last = bands[bands.length - 1];
+          if (last && Math.abs(cy - last.cy) <= 0.6 * Math.min(c.rect.height, last.h)) {
+            last.items.push(c);
+            last.cy = (last.cy * (last.items.length - 1) + cy) / last.items.length;
+          } else {
+            bands.push({ items: [c], cy, h: c.rect.height });
+          }
+        }
+        const lines = [];
+        for (const b of bands) {
+          const arr = b.items.sort((x, y) => x.rect.left - y.rect.left);
+          let cur = [arr[0]], right = arr[0].rect.right;
+          for (let i = 1; i < arr.length; i++) {
+            const c = arr[i];
+            if (c.rect.left - right > 1.4 * b.h) {      // hueco grande = otra columna o celda
+              lines.push(makeLine(cur)); cur = [c]; right = c.rect.right;
+            } else { cur.push(c); right = Math.max(right, c.rect.right); }
+          }
+          lines.push(makeLine(cur));
+        }
+        return lines;
+      }
+
+      function domExtent(arr) {
+        let first = arr[0].el, last = arr[0].el;
+        for (const c of arr) {
+          if (first.compareDocumentPosition(c.el) & Node.DOCUMENT_POSITION_PRECEDING) first = c.el;
+          if (last.compareDocumentPosition(c.el) & Node.DOCUMENT_POSITION_FOLLOWING) last = c.el;
+        }
+        return { first, last };
+      }
+
+      function selectSpans(arr) {
+        const { first, last } = domExtent(arr);
+        window.getSelection().setBaseAndExtent(first.firstChild, 0, last.firstChild, last.firstChild.textContent.length);
+      }
+
+      const WORD_CH = /[\p{L}\p{N}_’']/u;
+
+      function selectWord(line, a) {
+        const items = line.spans.slice().sort((x, y) => x.rect.left - y.rect.left);
+        let str = '';
+        const map = [];                       // map[i] = {node, off} (null = espacio virtual)
+        items.forEach((c, k) => {
+          const tn = c.el.firstChild, t = tn.textContent;
+          if (k > 0) {
+            const gap = c.rect.left - items[k - 1].rect.right;
+            if (gap > line.h * 0.25 && !/\s$/.test(str) && !/^\s/.test(t)) { str += ' '; map.push(null); }
+          }
+          for (let i = 0; i < t.length; i++) map.push({ node: tn, off: i });
+          str += t;
+        });
+        let base = map.findIndex(m => m && m.node === a.node);
+        if (base < 0) return false;
+        let i = Math.min(base + a.offset, str.length - 1);
+        if (!WORD_CH.test(str[i]) && i > 0 && WORD_CH.test(str[i - 1])) i--;
+        let s0 = i, e0 = i + 1;
+        if (WORD_CH.test(str[i])) {
+          while (s0 > 0 && WORD_CH.test(str[s0 - 1])) s0--;
+          while (e0 < str.length && WORD_CH.test(str[e0])) e0++;
+        }
+        const sm = map[s0], em = map[e0 - 1];
+        if (!sm || !em) return false;
+        window.getSelection().setBaseAndExtent(sm.node, sm.off, em.node, em.off + 1);
+        return true;
+      }
+
+      function neighborLine(lines, line, dir) {
+        let best = null, bestGap = Infinity;
+        for (const l of lines) {
+          if (l === line) continue;
+          const gap = dir > 0 ? l.top - line.bottom : line.top - l.bottom;
+          if (gap < -0.4 * line.h) continue;
+          const ov = Math.min(l.right, line.right) - Math.max(l.left, line.left);
+          if (ov < 0.25 * Math.min(l.right - l.left, line.right - line.left)) continue;
+          if (gap < bestGap) { bestGap = gap; best = l; }
+        }
+        return best ? { line: best, gap: bestGap } : null;
+      }
+
+      function selectParagraph(lines, line) {
+        // Interlineado típico de la página: si es grande (doble espacio) el umbral se adapta
+        const gaps = [];
+        lines.forEach(l => { const n = neighborLine(lines, l, 1); if (n && n.gap >= 0) gaps.push(n.gap); });
+        gaps.sort((x, y) => x - y);
+        const ref = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
+        const limit = (h) => Math.max(0.55 * h, 1.5 * ref);
+
+        const para = [line];
+        let top = line, bottom = line, minLeft = line.left;
+        for (let guard = 0; guard < 200; guard++) {          // hacia abajo
+          const n = neighborLine(lines, bottom, 1);
+          if (!n || n.gap > limit(bottom.h) || para.includes(n.line)) break;
+          if (n.line.left - minLeft > 0.8 * bottom.h) break;   // sangría = párrafo nuevo
+          para.push(n.line); bottom = n.line; minLeft = Math.min(minLeft, n.line.left);
+        }
+        for (let guard = 0; guard < 200; guard++) {          // hacia arriba
+          const n = neighborLine(lines, top, -1);
+          if (!n || n.gap > limit(top.h) || para.includes(n.line)) break;
+          if (top.left - n.line.left > 0.8 * top.h) break;     // la línea actual es la sangrada: es la primera
+          para.push(n.line); top = n.line; minLeft = Math.min(minLeft, n.line.left);
+        }
+        const all = [];
+        para.forEach(l => all.push(...l.spans));
+        selectSpans(all);
+      }
+
+      function selectByClicks(a, detail) {
+        const node = a.node;
+        const el = node.nodeType === 3 ? node.parentElement : node.closest && node.closest('span');
+        if (!el) return;
+        const lines = buildLines();
+        const line = lines.find(l => l.spans.some(c => c.el === el));
+        if (!line) return;
+        if (detail === 2) {
+          const an = node.nodeType === 3 ? a : { node: el.firstChild, offset: a.offset > 0 ? el.firstChild.textContent.length : 0 };
+          if (!selectWord(line, an)) selectSpans(line.spans);
+        } else if (detail === 3) {
+          selectSpans(line.spans);
+        } else {
+          selectParagraph(lines, line);
+        }
+      }
+
       viewport.addEventListener('mousedown', (e) => {
-        if (e.button !== 0 || e.detail > 1 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target;
         if (!(target instanceof Element)) return;
         const l = target.closest('.textLayer');
@@ -3402,6 +3580,12 @@
         cache = null;
         const a = caretAt(e.clientX, e.clientY);
         if (!a) return;           // página sin texto (escaneada): comportamiento normal
+
+        if (e.detail > 1) {       // 2 clics = palabra, 3 = línea, 4 o más = párrafo
+          e.preventDefault();
+          selectByClicks(a, e.detail);
+          return;
+        }
 
         e.preventDefault();       // evita la selección nativa, que solo funciona sobre las letras
         anchor = a;
@@ -3419,6 +3603,45 @@
       // Si la página se desplaza mientras se arrastra, hay que recalcular posiciones
       viewport.addEventListener('scroll', () => { if (dragging) cache = null; }, { passive: true });
     })();
+
+    /* ============================================================================
+       MARCADOR DE PROGRESO: línea fina en el borde izquierdo que se desplaza y cambia
+       de color (verde → amarillo → naranja → rojo) según el avance en el documento
+       ============================================================================ */
+    var progRaf = 0;
+
+    function progressColor(f) {
+      // 0 = verde (130°), 0.5 = naranja (30°), 1 = rojo (0°)
+      const hue = f <= 0.5 ? 130 - 200 * f : 30 - 60 * (f - 0.5);
+      return Math.max(0, hue);
+    }
+
+    function updateProgressMarker() {
+      progRaf = 0;
+      const m = document.getElementById('progress-marker');
+      if (!m) return;
+      if (!state.pdfDoc) { m.style.display = 'none'; return; }
+      const vertical = state.layoutMode === 'vertical';
+      const max = vertical ? viewport.scrollHeight - viewport.clientHeight : viewport.scrollWidth - viewport.clientWidth;
+      const cur = vertical ? viewport.scrollTop : viewport.scrollLeft;
+      const f = max > 0 ? Math.min(1, Math.max(0, cur / max)) : 0;
+
+      m.style.display = 'block';
+      const mh = m.offsetHeight || 38;
+      const y = 10 + f * Math.max(0, window.innerHeight - 20 - mh);
+      m.style.transform = `translateY(${y.toFixed(1)}px)`;
+
+      const h = progressColor(f);
+      m.style.background = `linear-gradient(to bottom, hsl(${Math.min(135, h + 16)} 90% 56%), hsl(${h} 92% 50%), hsl(${Math.max(0, h - 16)} 90% 46%))`;
+      m.style.boxShadow = `0 0 6px hsl(${h} 90% 50% / 0.55)`;
+    }
+
+    function scheduleProgress() {
+      if (!progRaf) progRaf = requestAnimationFrame(updateProgressMarker);
+    }
+
+    viewport.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress);
 
     renderLibrary();
   </script>
