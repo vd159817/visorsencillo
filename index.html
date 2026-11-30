@@ -684,6 +684,184 @@
     .gp-hit mark { background: rgba(250, 204, 21, 0.35); color: #fef9c3; border-radius: 2px; }
     .gp-status { color: #9ca3af; padding: 4px 6px; font-size: calc(11px * var(--ui-zoom)); }
 
+    /* ===== Carpetas de la biblioteca ===== */
+    .lib-chip { font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.08);
+      color: #e5e7eb; border: 1px solid rgba(255,255,255,0.14); cursor: pointer; white-space: nowrap; }
+    .lib-chip:hover { background: rgba(255,255,255,0.14); }
+    .lib-chip.drop-ok { border-color: #38bdf8; background: rgba(56,189,248,0.22); }
+    .lib-title { font-size: 11px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #a1a1aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lib-folder-thumb { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 7px;
+      background: #26303f; border-color: rgba(250,204,21,0.4); }
+    .lib-folder-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; opacity: 0.92; }
+    .lib-folder-thumb .lib-folder-empty { grid-column: 1 / 3; grid-row: 1 / 3; display: flex; align-items: center;
+      justify-content: center; font-size: 38px; opacity: 0.8; }
+    .lib-card.drop-ok .lib-thumb { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.45); }
+    .lib-move { position: absolute; top: 4px; right: 30px; width: 22px; height: 22px; border-radius: 999px;
+      background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; line-height: 22px; text-align: center;
+      border: 0; cursor: pointer; opacity: 0; transition: opacity .15s; }
+    .lib-card:hover .lib-move, .lib-move:focus { opacity: 1; }
+    @media (hover: none) { .lib-move { opacity: 1; } }
+    .lib-empty { color: #9ca3af; font-size: 12px; padding: 22px 8px; }
+    #lib-menu { position: fixed; z-index: 80; min-width: 190px; max-width: 270px; max-height: 60vh; overflow-y: auto;
+      background: rgba(20,22,27,0.98); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 4px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6); font-size: 12px; color: #e5e7eb; }
+    #lib-menu button { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 6px;
+      background: none; border: 0; color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #lib-menu button:hover { background: rgba(255,255,255,0.09); }
+    #lib-menu .lib-menu-title { padding: 5px 10px 3px; font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: .08em; }
+    #lib-menu .sep { height: 1px; background: rgba(255,255,255,0.1); margin: 4px 0; }
+
+
+    /* ===================== LECTOR EPUB FLUIDO ===================== */
+    #epub-reader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: auto;
+      background-color: var(--epub-bg, #ffffff);
+      color: var(--epub-fg, #18181b);
+      user-select: text;
+      -webkit-user-select: text;
+      scrollbar-width: thin;
+    }
+    #epub-reader *, #epub-reader { user-select: text; -webkit-user-select: text; }
+    #epub-reader.on { display: block; }
+    body[data-theme="white"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #1b1b1f; }
+    body[data-theme="coffee-parchment"] #epub-reader { --epub-bg: #C8AD7F; --epub-fg: #2a1d0c; }
+    body[data-theme="cream-paper"] #epub-reader { --epub-bg: #F4ECD8; --epub-fg: #2b2a24; }
+    body[data-theme="bw"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #000000; }
+    body[data-theme="gray"] #epub-reader { --epub-bg: #2B2D30; --epub-fg: #D8DCE3; }
+    body[data-theme="black"] #epub-reader { --epub-bg: #111111; --epub-fg: #D8DCE3; }
+    body[data-theme="coffee-parchment"] #epub-reader {
+      
+      background-color: #C8AD7F;
+      background-image:
+        radial-gradient(ellipse at 20% 25%, rgba(255, 245, 224, 0.30) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 75%, rgba(92, 70, 38, 0.22) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.012%200.55'%20numOctaves='3'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.35%20%200%200.22%200%200%200.22%20%200%200%200.12%200%200.10%20%200%200%200%200.20%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.35%200%200%200%200.40%20%200%200.28%200%200%200.27%20%200%200%200.18%200%200.13%20%200%200%200%200.26%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E");}
+    body[data-theme="cream-paper"] #epub-reader {
+      
+      background-color: #F4ECD8;
+      background-image:
+        radial-gradient(ellipse at 15% 20%, rgba(255, 252, 240, 0.55) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 80%, rgba(150, 115, 60, 0.14) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='320'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.02%200.5'%20numOctaves='2'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.40%20%200%200.24%200%200%200.30%20%200%200%200.14%200%200.16%20%200%200%200%200.12%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='200'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.45%20%200%200.25%200%200%200.35%20%200%200%200.15%200%200.20%20%200%200%200%200.17%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E");}
+
+    #epub-flow {
+      max-width: var(--e-width, 700px);
+      margin: 0 auto;
+      padding: var(--e-vpad, 48px) 24px calc(var(--e-vpad, 48px) + 12vh);
+      font-family: var(--e-font, Georgia, serif);
+      font-size: var(--e-size, 19px);
+      line-height: var(--e-lh, 1.7);
+      font-weight: var(--e-weight, 400);
+      letter-spacing: var(--e-ls, 0em);
+      text-align: var(--e-align, justify);
+      hyphens: var(--e-hyph, manual);
+      -webkit-hyphens: var(--e-hyph, manual);
+      overflow-wrap: break-word;
+    }
+    #epub-flow p { margin: 0 0 var(--e-para, 0.6em) 0; text-indent: var(--e-indent, 0); }
+    #epub-flow h1, #epub-flow h2, #epub-flow h3, #epub-flow h4, #epub-flow h5, #epub-flow h6 {
+      text-align: center; text-indent: 0; font-weight: 700; line-height: 1.25; margin: 1.5em 0 0.8em; break-after: avoid;
+    }
+    #epub-flow h1 { font-size: 1.7em; }
+    #epub-flow h2 { font-size: 1.45em; }
+    #epub-flow h3 { font-size: 1.25em; }
+    #epub-flow h4, #epub-flow h5, #epub-flow h6 { font-size: 1.1em; }
+    #epub-flow strong, #epub-flow b, #epub-flow [data-b] { font-weight: 700; }
+    #epub-flow em, #epub-flow i, #epub-flow cite, #epub-flow [data-i] { font-style: italic; }
+    #epub-flow [data-c] { text-align: center; text-indent: 0; }
+    #epub-flow blockquote { margin: 1em 1.6em; }
+    #epub-flow ul, #epub-flow ol { margin: 0 0 var(--e-para, 0.6em) 1.4em; padding: 0; }
+    #epub-flow hr { border: 0; border-top: 1px solid currentColor; opacity: 0.25; margin: 1.6em auto; width: 40%; }
+    #epub-flow img { max-width: 100%; max-height: 90vh; height: auto; display: block; margin: 1em auto; break-inside: avoid; }
+    #epub-flow table { border-collapse: collapse; margin: 1em auto; font-size: 0.9em; }
+    #epub-flow td, #epub-flow th { padding: 4px 8px; border: 1px solid rgba(128,128,128,0.4); }
+    #epub-flow pre { white-space: pre-wrap; font-size: 0.9em; }
+    #epub-flow .epub-ch { margin-bottom: 3.2em; }
+    #epub-flow ::selection { background: rgba(56, 189, 248, 0.4); }
+
+    /* Modo columnas (1 o 2), con avance lateral */
+    #epub-reader.cols { overflow-x: auto; overflow-y: hidden; }
+    #epub-reader.cols #epub-flow {
+      max-width: none;
+      width: var(--e-flow-w, 700px);
+      height: var(--e-colh, 600px);
+      margin: var(--e-vpad, 48px) 0 var(--e-vpad, 48px) var(--e-hpad, 24px);
+      padding: 0;
+      column-count: var(--e-cols, 1);
+      column-gap: var(--e-gap, 48px);
+      column-fill: auto;
+    }
+    #epub-reader.cols #epub-flow .epub-ch { margin-bottom: 0; }
+    #epub-reader.cols #epub-flow .epub-ch:not(:first-child) { break-before: column; }
+    #epub-reader.cols #epub-flow img { max-height: calc(var(--e-colh, 600px) - 24px); }
+
+    /* Subrayados y comentarios dentro del texto */
+    mark.ehl { color: inherit; border-radius: 2px; padding: 0; }
+    mark.ecm { color: inherit; background: rgba(56, 189, 248, 0.14); border-bottom: 2px solid #38bdf8; cursor: help; padding: 0; }
+    #ehl-chip { position: fixed; z-index: 70; background: rgba(20,22,27,0.98); color: #fecaca; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px; padding: 5px 10px; font-size: calc(12px * var(--ui-zoom)); cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.5); }
+    #ehl-chip:hover { background: rgba(60,25,25,0.98); }
+
+    /* HUD en modo EPUB: se ocultan los controles que solo sirven para PDF */
+    body.epub-reflow #btn-mode-horizontal, body.epub-reflow #btn-mode-spread, body.epub-reflow #btn-mode-vertical,
+    body.epub-reflow #btn-crop-margins, body.epub-reflow #btn-zoom-in, body.epub-reflow #btn-zoom-fit,
+    body.epub-reflow #btn-zoom-out, body.epub-reflow #btn-add-freetext, body.epub-reflow #btn-export-pdf,
+    body.epub-reflow #top-hud div:has(> #btn-mode-horizontal), body.epub-reflow #top-hud div:has(> #btn-mode-horizontal) + .hud-sep,
+    body.epub-reflow #top-hud div:has(> #btn-zoom-in), body.epub-reflow #top-hud div:has(> #btn-zoom-in) + .hud-sep { display: none; }
+
+    /* Barra de ajustes de lectura (solo EPUB) */
+    #epub-panel {
+      display: none;
+      position: fixed;
+      top: 50%;
+      right: calc(14px + 12px + var(--hud-w, 64px));
+      transform: translateY(-50%);
+      z-index: 50;
+      width: 246px;
+      zoom: var(--ui-zoom);
+      max-height: calc(92vh / var(--ui-zoom));
+      overflow-y: auto;
+      background: rgba(20, 22, 27, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 10px 12px 12px;
+      color: #e5e7eb;
+      font-size: 11px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      scrollbar-width: thin;
+    }
+    body.epub-reflow #epub-panel { display: block; }
+    #epub-panel.hud-hidden { opacity: 0; transform: translateY(-50%) translateX(calc(100% + 140px)); pointer-events: none; }
+    #epub-panel .ep-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #7dd3fc; }
+    #epub-panel .ep-head button { background: rgba(255,255,255,0.08); border: 0; color: #e5e7eb; border-radius: 6px; width: 22px; height: 20px; cursor: pointer; }
+    #epub-panel.collapsed .ep-body { display: none; }
+    #epub-panel.collapsed .ep-head { margin-bottom: 0; }
+    #epub-panel .ep-row { margin-bottom: 9px; }
+    #epub-panel label, #epub-panel .ep-lab { display: flex; justify-content: space-between; color: #a1a1aa; margin-bottom: 3px; }
+    #epub-panel output { color: #e5e7eb; font-family: 'JetBrains Mono', monospace; }
+    #epub-panel input[type=range] { width: 100%; accent-color: #38bdf8; }
+    #epub-panel select { width: 100%; background: #101216; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; padding: 4px 6px; font-size: 11px; }
+    #epub-panel .ep-seg { display: flex; gap: 3px; }
+    #epub-panel .ep-seg button, #epub-panel .ep-btn { flex: 1; background: rgba(255,255,255,0.07); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px; padding: 4px 2px; font-size: 10.5px; cursor: pointer; }
+    #epub-panel .ep-seg button.on { background: rgba(56,189,248,0.25); border-color: #38bdf8; color: #fff; }
+    #epub-panel .ep-seg button:hover, #epub-panel .ep-btn:hover { background: rgba(255,255,255,0.14); }
+    #epub-panel .ep-checks { display: flex; flex-direction: column; gap: 4px; }
+    #epub-panel .ep-checks label { justify-content: flex-start; gap: 7px; color: #e5e7eb; margin: 0; cursor: pointer; }
+    #epub-panel .ep-colors { display: grid; grid-template-columns: 1fr auto auto; gap: 5px 6px; align-items: center; }
+    #epub-panel input[type=color] { width: 30px; height: 20px; padding: 0; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; background: none; cursor: pointer; }
+    #epub-panel .ep-btn { flex: 0 0 auto; padding: 3px 8px; }
+
     /* ===== Progreso en miniaturas de la biblioteca ===== */
     .lib-prog-text { font-size: 10px; color: #9ca3af; margin-top: 2px; font-family: monospace; }
     .lib-prog-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.12); margin-top: 3px; overflow: hidden; }
@@ -802,6 +980,38 @@
     <div id="goto-results"></div>
   </div>
 
+  <!-- Lector EPUB fluido (sin páginas) -->
+  <div id="epub-reader" tabindex="-1"><div id="epub-flow"></div></div>
+
+  <!-- Barra de ajustes de lectura: solo aparece con EPUB -->
+  <aside id="epub-panel" aria-label="Ajustes de lectura del EPUB">
+    <div class="ep-head"><span>Ajustes de lectura</span><button id="ep-collapse" title="Mostrar u ocultar los ajustes">‹</button></div>
+    <div class="ep-body">
+      <div class="ep-row"><div class="ep-lab">Distribución</div>
+        <div class="ep-seg" id="ep-mode"><button data-v="scroll" title="Texto continuo con desplazamiento vertical">Continuo</button><button data-v="cols1" title="Una columna con avance lateral">1 col.</button><button data-v="cols2" title="Dos columnas con avance lateral">2 col.</button></div></div>
+      <div class="ep-row"><div class="ep-lab">Fuente</div>
+        <select id="ep-font"></select></div>
+      <div class="ep-row"><label>Tamaño de letra <output id="o-size"></output></label><input type="range" id="r-size" min="12" max="40" step="1"></div>
+      <div class="ep-row"><label>Interlineado <output id="o-lh"></output></label><input type="range" id="r-lh" min="1.1" max="2.6" step="0.05"></div>
+      <div class="ep-row"><label>Ancho del texto <output id="o-width"></output></label><input type="range" id="r-width" min="320" max="1100" step="10"></div>
+      <div class="ep-row"><label>Márgenes arriba/abajo <output id="o-vpad"></output></label><input type="range" id="r-vpad" min="0" max="160" step="4"></div>
+      <div class="ep-row"><label>Espacio entre párrafos <output id="o-para"></output></label><input type="range" id="r-para" min="0" max="2" step="0.1"></div>
+      <div class="ep-row"><label>Espaciado de letras <output id="o-ls"></output></label><input type="range" id="r-ls" min="0" max="0.12" step="0.005"></div>
+      <div class="ep-row"><div class="ep-lab">Grosor del texto</div>
+        <div class="ep-seg" id="ep-weight"><button data-v="400">Normal</button><button data-v="500">Medio</button><button data-v="700">Negrita</button></div></div>
+      <div class="ep-row ep-checks">
+        <label><input type="checkbox" id="c-justify"> Texto justificado</label>
+        <label><input type="checkbox" id="c-indent"> Sangría en párrafos</label>
+        <label><input type="checkbox" id="c-hyphens"> Separar palabras con guion</label>
+      </div>
+      <div class="ep-row ep-colors">
+        <span>Color del texto</span><input type="color" id="k-color" value="#222222"><button class="ep-btn" id="k-color-auto" title="Usar el color del tema">Auto</button>
+        <span>Color de fondo</span><input type="color" id="k-bg" value="#ffffff"><button class="ep-btn" id="k-bg-auto" title="Usar el fondo del tema">Auto</button>
+      </div>
+      <div class="ep-row"><button class="ep-btn" id="ep-reset" style="width:100%">Restablecer ajustes</button></div>
+    </div>
+  </aside>
+
   <!-- Área principal de lectura -->
   <main id="viewport" class="mode-horizontal">
     <!-- Pantalla de bienvenida minimalista -->
@@ -847,9 +1057,12 @@
 
       <!-- Biblioteca: documentos abiertos anteriormente (guardados en este navegador) -->
       <div id="library-section" class="hidden mt-6 text-left">
-        <div class="flex items-center justify-between mb-2 px-1">
-          <h2 class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Documentos recientes</h2>
-          <span id="library-count" class="text-[11px] text-zinc-500"></span>
+        <div class="flex items-center justify-between gap-3 mb-2 px-1">
+          <div id="library-head" class="flex items-center gap-2 min-w-0"></div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span id="library-count" class="text-[11px] text-zinc-500"></span>
+            <button id="btn-new-folder" class="lib-chip" title="Crear una carpeta">+ Carpeta</button>
+          </div>
         </div>
         <div id="library-strip" class="flex gap-3 overflow-x-auto pb-3 px-1"></div>
       </div>
@@ -1057,11 +1270,14 @@
     function revealHud() {
       topHud.classList.remove('hud-hidden');
       pagePill.classList.remove('hud-hidden');
+      const epPanel = document.getElementById('epub-panel');
+      if (epPanel) epPanel.classList.remove('hud-hidden');
       clearTimeout(state.hudTimer);
       state.hudTimer = setTimeout(() => {
         if (!commentModal.classList.contains('flex') && !exportModal.classList.contains('flex') && !state.selectedFreeTextId) {
           topHud.classList.add('hud-hidden');
           pagePill.classList.add('hud-hidden');
+          if (epPanel) epPanel.classList.add('hud-hidden');
         }
       }, 3200);
     }
@@ -1079,6 +1295,7 @@
     async function loadPdfFromArrayBuffer(arrayBuffer, fileName) {
       try {
         state.readingReady = false;
+        closeEpubReader();
         state.docType = 'pdf';
         state.epubPages = [];
         state.pdfBytes = arrayBuffer.slice(0);
@@ -1116,7 +1333,7 @@
       }
     }
 
-    // Cargar y paginar archivos EPUB localmente usando JSZip
+    // Cargar archivos EPUB como texto fluido (sin páginas) usando JSZip
     async function loadEpubFromArrayBuffer(arrayBuffer, fileName) {
       if (!window.JSZip) {
         showToast('Librería JSZip no disponible para EPUB');
@@ -1125,243 +1342,187 @@
       showToast('Procesando libro EPUB...');
       state.readingReady = false;
       try {
-        const zip = await JSZip.loadAsync(arrayBuffer);
-
-        const containerEntry = zip.file(/META-INF\/container\.xml/i)[0];
-        if (!containerEntry) throw new Error('container.xml no encontrado');
-        const containerXml = await containerEntry.async('string');
-
-        const parser = new DOMParser();
-        const containerDoc = parser.parseFromString(containerXml, 'application/xml');
-        const opfPath = containerDoc.querySelector('rootfile')?.getAttribute('full-path');
-        if (!opfPath) throw new Error('Archivo OPF no encontrado');
-
-        const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
-        const opfEntry = zip.file(opfPath) || zip.file(decodeURIComponent(opfPath));
-        if (!opfEntry) throw new Error('No se pudo leer el OPF');
-        const opfXml = await opfEntry.async('string');
-        const opfDoc = parser.parseFromString(opfXml, 'application/xml');
-
-        const manifest = {};
-        opfDoc.querySelectorAll('item').forEach(item => {
-          const id = item.getAttribute('id');
-          if (id) {
-            manifest[id] = {
-              href: decodeURIComponent(item.getAttribute('href') || ''),
-              mediaType: item.getAttribute('media-type') || ''
-            };
-          }
-        });
-
-        const spineIds = Array.from(opfDoc.querySelectorAll('itemref'))
-          .map(ref => ref.getAttribute('idref'))
-          .filter(Boolean);
-
-        const imageCache = {};
-        const findZipFile = (rawPath) => {
-          const clean = rawPath.replace(/^\.?\//, '');
-          return zip.file(clean) || zip.file(decodeURIComponent(clean));
-        };
-
-        const resolveAssetUrl = async (chapterPath, relSrc) => {
-          if (!relSrc || relSrc.startsWith('data:') || relSrc.startsWith('http') || relSrc.startsWith('blob:')) return relSrc;
-          const cleanRel = relSrc.split('#')[0];
-          const baseParts = chapterPath.split('/').slice(0, -1);
-          for (const part of cleanRel.split('/')) {
-            if (part === '..') baseParts.pop();
-            else if (part && part !== '.') baseParts.push(part);
-          }
-          const fullPath = baseParts.join('/');
-          if (imageCache[fullPath]) return imageCache[fullPath];
-          const imgFile = findZipFile(fullPath);
-          if (!imgFile) return '';
-          const blob = await imgFile.async('blob');
-          const url = URL.createObjectURL(blob);
-          imageCache[fullPath] = url;
-          return url;
-        };
-
-        const baseW = 595;
-        const baseH = 842;
-        const padV = 80; // 40px top + 40px bottom
-        const usableH = baseH - padV;
-
-        const measureBox = document.createElement('div');
-        measureBox.className = 'epub-page-content';
-        measureBox.style.cssText = `position:fixed;left:-10000px;top:0;width:${baseW}px;height:${baseH}px;overflow:hidden;pointer-events:none;z-index:-1;background:#fff;color:#111;`;
-        document.body.appendChild(measureBox);
-
-        const pagesHtml = [];
-        for (const idref of spineIds) {
-          const item = manifest[idref];
-          if (!item || (!item.mediaType.includes('html') && !item.href.match(/\.(x?html?|xml)$/i))) continue;
-          const chapterPath = opfDir + item.href;
-          const chapterFile = findZipFile(chapterPath);
-          if (!chapterFile) continue;
-          const chapterRaw = await chapterFile.async('string');
-
-          const chapDoc = parser.parseFromString(chapterRaw, 'text/html');
-          const bodyEl = chapDoc.body;
-          if (!bodyEl) continue;
-
-          bodyEl.querySelectorAll('script, style, link, meta, title').forEach(el => el.remove());
-
-          // Convertir portadas <svg><image xlink:href="..."/></svg> en <img>
-          for (const svgImg of Array.from(bodyEl.querySelectorAll('image'))) {
-            const href = svgImg.getAttribute('xlink:href') || svgImg.getAttribute('href');
-            if (href) {
-              const resolved = await resolveAssetUrl(chapterPath, href);
-              const svgParent = svgImg.closest('svg');
-              if (resolved && svgParent) {
-                const imgTag = chapDoc.createElement('img');
-                imgTag.src = resolved;
-                svgParent.replaceWith(imgTag);
-              }
-            }
-          }
-
-          for (const img of Array.from(bodyEl.querySelectorAll('img'))) {
-            const srcVal = img.getAttribute('src');
-            if (srcVal) {
-              const resolved = await resolveAssetUrl(chapterPath, srcVal);
-              if (resolved) {
-                img.setAttribute('src', resolved);
-                img.removeAttribute('style');
-                img.removeAttribute('width');
-                img.removeAttribute('height');
-              } else {
-                img.remove();
-              }
-            }
-          }
-
-          const blocks = [];
-          const walkBlocks = (node) => {
-            for (const child of Array.from(node.childNodes)) {
-              if (child.nodeType === Node.TEXT_NODE) {
-                const txt = child.textContent.replace(/\s+/g, ' ').trim();
-                if (txt) blocks.push(`<p>${txt}</p>`);
-                continue;
-              }
-              if (child.nodeType !== Node.ELEMENT_NODE) continue;
-              const tag = child.tagName.toLowerCase();
-              child.removeAttribute('style');
-              child.removeAttribute('class');
-
-              if (tag === 'img') {
-                blocks.push(child.outerHTML);
-              } else if (['section', 'article', 'div', 'main', 'blockquote', 'body'].includes(tag) && child.children.length > 0) {
-                walkBlocks(child);
-              } else if (child.textContent.trim() || child.querySelector('img')) {
-                const cleanText = child.textContent.replace(/\s+/g, ' ').trim();
-                if (['h1', 'h2', 'h3', 'h4'].includes(tag) && cleanText) {
-                  blocks.push(`<${tag}>${cleanText}</${tag}>`);
-                } else if (cleanText) {
-                  blocks.push(`<p>${cleanText}</p>`);
-                }
-              }
-            }
-          };
-          walkBlocks(bodyEl);
-
-          if (!blocks.length && bodyEl.textContent.trim()) {
-            blocks.push(`<p>${bodyEl.textContent.replace(/\s+/g, ' ').trim()}</p>`);
-          }
-
-          const getContentHeight = () => {
-            const children = Array.from(measureBox.children);
-            if (!children.length) return 0;
-            const firstTop = children[0].getBoundingClientRect().top;
-            const lastBottom = children[children.length - 1].getBoundingClientRect().bottom;
-            return lastBottom - firstTop;
-          };
-
-          measureBox.innerHTML = '';
-          for (const blockHtml of blocks) {
-            const prevHtml = measureBox.innerHTML;
-            measureBox.insertAdjacentHTML('beforeend', blockHtml);
-            if (getContentHeight() > usableH) {
-              measureBox.innerHTML = prevHtml;
-              const tmp = document.createElement('div');
-              tmp.innerHTML = blockHtml;
-              const el = tmp.firstElementChild;
-              const isHeading = el && /^H[1-4]$/.test(el.tagName);
-              const isImg = el && el.tagName === 'IMG';
-
-              if (isImg) {
-                if (measureBox.innerHTML.trim()) pagesHtml.push(measureBox.innerHTML);
-                measureBox.innerHTML = blockHtml;
-                if (getContentHeight() > usableH) {
-                  pagesHtml.push(blockHtml);
-                  measureBox.innerHTML = '';
-                }
-              } else if (isHeading) {
-                if (measureBox.innerHTML.trim()) pagesHtml.push(measureBox.innerHTML);
-                measureBox.innerHTML = blockHtml;
-              } else {
-                const words = (tmp.textContent || '').split(/\s+/).filter(Boolean);
-                let currentText = '';
-                for (const w of words) {
-                  const nextText = currentText ? `${currentText} ${w}` : w;
-                  const testNodeHtml = `<p>${nextText}</p>`;
-                  const snapshot = measureBox.innerHTML;
-                  measureBox.insertAdjacentHTML('beforeend', testNodeHtml);
-                  if (getContentHeight() > usableH) {
-                    measureBox.innerHTML = snapshot;
-                    if (currentText) {
-                      measureBox.insertAdjacentHTML('beforeend', `<p>${currentText}</p>`);
-                    }
-                    if (measureBox.innerHTML.trim()) {
-                      pagesHtml.push(measureBox.innerHTML);
-                    }
-                    measureBox.innerHTML = '';
-                    currentText = w;
-                  } else {
-                    measureBox.innerHTML = snapshot;
-                    currentText = nextText;
-                  }
-                }
-                if (currentText) {
-                  measureBox.insertAdjacentHTML('beforeend', `<p>${currentText}</p>`);
-                }
-              }
-            }
-          }
-          if (measureBox.innerHTML.trim()) {
-            pagesHtml.push(measureBox.innerHTML);
-          }
-        }
-
-        document.body.removeChild(measureBox);
-        if (!pagesHtml.length) {
-          throw new Error('El EPUB está vacío o protegido con DRM');
-        }
-
-        state.docType = 'epub';
-        state.pdfDoc = { isEpub: true };
-        state.pdfBytes = null;
-        state.epubPages = pagesHtml;
-        state.fileName = fileName || 'libro.epub';
-        state.numPages = pagesHtml.length;
-        state.docFingerprint = `epub_${state.fileName}_${state.numPages}`;
-        state.pageBaseDimensions = pagesHtml.map(() => ({ width: baseW, height: baseH }));
-
-        const restored = loadAnnotationsFromStorage();
-        emptyState.style.display = 'none';
-
-        computeControlledZoomLimits(true);
-        buildPagePlaceholders();
-        updatePageIndicator();
-        revealHud();
-        restoreReading();
-
-        showToast(restored && (state.annotations.highlights.length || state.annotations.comments.length || state.annotations.freeTexts.length)
-          ? 'EPUB cargado y anotaciones restauradas'
-          : `EPUB cargado (${state.numPages} págs.)`);
+        const chapters = await parseEpubChapters(arrayBuffer);
+        if (!chapters.length) throw new Error('El EPUB está vacío o protegido con DRM');
+        openEpubReflow(chapters, fileName);
       } catch (err) {
         console.error('Error al abrir EPUB:', err);
         showToast('No se pudo procesar el archivo EPUB (verifica que no tenga DRM)');
       }
+    }
+
+    async function parseEpubChapters(arrayBuffer) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const parser = new DOMParser();
+
+      const containerEntry = zip.file(/META-INF\/container\.xml/i)[0];
+      if (!containerEntry) throw new Error('container.xml no encontrado');
+      const containerDoc = parser.parseFromString(await containerEntry.async('string'), 'application/xml');
+      const opfPath = containerDoc.querySelector('rootfile')?.getAttribute('full-path');
+      if (!opfPath) throw new Error('Archivo OPF no encontrado');
+
+      const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+      const opfEntry = zip.file(opfPath) || zip.file(decodeURIComponent(opfPath));
+      if (!opfEntry) throw new Error('No se pudo leer el OPF');
+      const opfDoc = parser.parseFromString(await opfEntry.async('string'), 'application/xml');
+
+      const manifest = {};
+      opfDoc.querySelectorAll('item').forEach(item => {
+        const id = item.getAttribute('id');
+        if (id) {
+          manifest[id] = {
+            href: decodeURIComponent(item.getAttribute('href') || ''),
+            mediaType: item.getAttribute('media-type') || '',
+            props: item.getAttribute('properties') || ''
+          };
+        }
+      });
+      const spineIds = Array.from(opfDoc.querySelectorAll('itemref')).map(r => r.getAttribute('idref')).filter(Boolean);
+
+      const findZipFile = (rawPath) => {
+        const clean = rawPath.replace(/^\.?\//, '');
+        return zip.file(clean) || zip.file(decodeURIComponent(clean));
+      };
+      const resolvePath = (basePath, rel) => {
+        const parts = basePath.split('/').slice(0, -1);
+        for (const part of rel.split('#')[0].split('/')) {
+          if (part === '..') parts.pop();
+          else if (part && part !== '.') parts.push(part);
+        }
+        return parts.join('/');
+      };
+
+      const imageCache = {};
+      const resolveAssetUrl = async (chapterPath, relSrc) => {
+        if (!relSrc || relSrc.startsWith('data:') || relSrc.startsWith('http') || relSrc.startsWith('blob:')) return relSrc;
+        const fullPath = resolvePath(chapterPath, relSrc);
+        if (imageCache[fullPath]) return imageCache[fullPath];
+        const imgFile = findZipFile(fullPath);
+        if (!imgFile) return '';
+        const url = URL.createObjectURL(await imgFile.async('blob'));
+        imageCache[fullPath] = url;
+        return url;
+      };
+
+      // Lee las hojas de estilo del libro solo para rescatar cursivas, negritas y centrado
+      const cssCache = {};
+      const styleFlags = async (chapterPath, doc) => {
+        const flags = {};
+        const texts = Array.from(doc.querySelectorAll('style')).map(st => st.textContent || '');
+        for (const l of Array.from(doc.querySelectorAll('link[rel~="stylesheet"], link[href$=".css"]'))) {
+          const href = l.getAttribute('href');
+          if (!href || /^https?:/i.test(href)) continue;
+          const full = resolvePath(chapterPath, href);
+          if (cssCache[full] === undefined) {
+            const f = findZipFile(full);
+            cssCache[full] = f ? await f.async('string') : '';
+          }
+          texts.push(cssCache[full]);
+        }
+        const re = /([^{}]+)\{([^{}]*)\}/g;
+        for (const css of texts) {
+          let m;
+          while ((m = re.exec(css))) {
+            const decl = m[2];
+            const it = /font-style\s*:\s*italic/i.test(decl);
+            const bd = /font-weight\s*:\s*(bold|[6-9]00)/i.test(decl);
+            const ct = /text-align\s*:\s*center/i.test(decl);
+            if (!(it || bd || ct)) continue;
+            m[1].split(',').forEach(sel => {
+              const cm = sel.trim().match(/^[a-z0-9]*\.([\w-]+)$/i);
+              if (cm) {
+                const f = flags[cm[1]] || (flags[cm[1]] = {});
+                if (it) f.i = 1; if (bd) f.b = 1; if (ct) f.c = 1;
+              }
+            });
+          }
+        }
+        return flags;
+      };
+
+      const DROP = new Set(['script', 'style', 'link', 'meta', 'title', 'iframe', 'object', 'embed', 'form', 'input', 'button',
+        'select', 'textarea', 'audio', 'video', 'canvas', 'noscript', 'head', 'svg']);
+      const KEEP = new Set(['p', 'div', 'section', 'article', 'main', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li',
+        'em', 'strong', 'i', 'b', 'u', 's', 'sup', 'sub', 'br', 'hr', 'span', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'td', 'th',
+        'img', 'figure', 'figcaption', 'small', 'cite', 'q', 'dl', 'dt', 'dd', 'center']);
+
+      const cleanNode = (node, flags) => {
+        for (const child of Array.from(node.childNodes)) {
+          if (child.nodeType === 3) continue;
+          if (child.nodeType !== 1) { child.remove(); continue; }
+          const tag = child.tagName.toLowerCase();
+          if (DROP.has(tag)) { child.remove(); continue; }
+          cleanNode(child, flags);
+          if (!KEEP.has(tag)) {                       // enlaces y etiquetas raras: se conserva solo su contenido
+            while (child.firstChild) node.insertBefore(child.firstChild, child);
+            child.remove();
+            continue;
+          }
+          let it = false, bd = false, ct = false;
+          for (const k of (child.getAttribute('class') || '').split(/\s+/)) {
+            const f = flags[k];
+            if (f) { if (f.i) it = true; if (f.b) bd = true; if (f.c) ct = true; }
+          }
+          const st = child.getAttribute('style') || '';
+          if (/font-style\s*:\s*italic/i.test(st)) it = true;
+          if (/font-weight\s*:\s*(bold|[6-9]00)/i.test(st)) bd = true;
+          if (/text-align\s*:\s*center/i.test(st)) ct = true;
+          const src = child.getAttribute('src'), alt = child.getAttribute('alt');
+          Array.from(child.attributes).forEach(a => child.removeAttribute(a.name));
+          if (tag === 'img') { if (src) child.setAttribute('src', src); child.setAttribute('alt', alt || ''); }
+          if (it) child.setAttribute('data-i', '1');
+          if (bd) child.setAttribute('data-b', '1');
+          if (ct) child.setAttribute('data-c', '1');
+        }
+      };
+
+      const chapters = [];
+      for (const idref of spineIds) {
+        const item = manifest[idref];
+        if (!item || (!item.mediaType.includes('html') && !item.href.match(/\.(x?html?|xml)$/i))) continue;
+        if (/\bnav\b/.test(item.props)) continue;
+        const chapterPath = opfDir + item.href;
+        const chapterFile = findZipFile(chapterPath);
+        if (!chapterFile) continue;
+
+        const chapDoc = parser.parseFromString(await chapterFile.async('string'), 'text/html');
+        const bodyEl = chapDoc.body;
+        if (!bodyEl) continue;
+        const flags = await styleFlags(chapterPath, chapDoc);
+
+        // Portadas <svg><image/></svg> → <img>
+        for (const svgImg of Array.from(bodyEl.querySelectorAll('image'))) {
+          const href = svgImg.getAttribute('xlink:href') || svgImg.getAttribute('href');
+          const svgParent = svgImg.closest('svg');
+          if (href && svgParent) {
+            const resolved = await resolveAssetUrl(chapterPath, href);
+            if (resolved) {
+              const imgTag = chapDoc.createElement('img');
+              imgTag.setAttribute('src', resolved);
+              svgParent.replaceWith(imgTag);
+            }
+          }
+        }
+        for (const img of Array.from(bodyEl.querySelectorAll('img'))) {
+          const srcVal = img.getAttribute('src');
+          const resolved = srcVal ? await resolveAssetUrl(chapterPath, srcVal) : '';
+          if (resolved) img.setAttribute('src', resolved); else img.remove();
+        }
+
+        cleanNode(bodyEl, flags);
+        // Quitar contenedores vacíos
+        Array.from(bodyEl.querySelectorAll('p, div, span, section, li, em, strong, i, b')).reverse().forEach(el => {
+          if (!el.textContent.trim() && !el.querySelector('img, br, hr')) el.remove();
+        });
+
+        const text = bodyEl.textContent.replace(/\s+/g, ' ').trim();
+        if (text.length < 2 && !bodyEl.querySelector('img')) continue;
+
+        const headEl = bodyEl.querySelector('h1, h2, h3');
+        const title = headEl ? headEl.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) : '';
+        chapters.push({ html: bodyEl.innerHTML, title: title || ('Sección ' + (chapters.length + 1)) });
+      }
+      return chapters;
     }
 
     async function loadDemoPdf() {
@@ -1435,7 +1596,7 @@
        ZOOM PROGRESIVO Y CONTROLADO
        ============================================================================ */
     function computeControlledZoomLimits(resetToFit = false) {
-      if (!state.pageBaseDimensions.length) return;
+      if (state.epubReflow || !state.pageBaseDimensions.length) return;
       const base = state.pageBaseDimensions[0];
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -1470,7 +1631,7 @@
 
     let zoomRenderDebounce = null;
     function setZoom(newScale, focalClientX = null, focalClientY = null) {
-      if (!state.pdfDoc) return;
+      if (!state.pdfDoc || state.epubReflow) return;
       const clamped = Number(Math.min(state.maxScale, Math.max(state.minScale, newScale)).toFixed(3));
       if (Math.abs(clamped - state.scale) < 0.005) {
         if (clamped <= state.minScale) {
@@ -1575,6 +1736,7 @@
        RENDERIZADO DE PÁGINAS, CAPA DE TEXTO Y ANOTACIONES
        ============================================================================ */
     function buildPagePlaceholders() {
+      if (state.epubReflow) return;
       viewport.querySelectorAll('.pdf-page-wrapper').forEach(el => el.remove());
       state.renderedPages.clear();
       state.renderTasks.forEach(t => { try { t.cancel(); } catch (_) {} });
@@ -1694,7 +1856,7 @@
     }
 
     function renderVisiblePages() {
-      if (!state.pdfDoc) return;
+      if (!state.pdfDoc || state.epubReflow) return;
       const wrappers = viewport.querySelectorAll('.pdf-page-wrapper');
       const vRect = viewport.getBoundingClientRect();
       const buffer = 900;
@@ -1735,6 +1897,7 @@
 
     function updatePageIndicator() {
       scheduleProgress();
+      if (state.epubReflow) { updateEpubPill(); return; }
       if (!state.pdfDoc) {
         pagePill.textContent = 'Sin documento';
         return;
@@ -1750,6 +1913,7 @@
        CAPTURA DE SELECCIÓN DE TEXTO (COORDINADAS NORMALIZADAS EXACTAS)
        ============================================================================ */
     function captureTextSelection() {
+      if (state.epubReflow) return captureEpubSelection();
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
 
@@ -1837,11 +2001,13 @@
         colorName: palette.name,
         colorHex: palette.hex,
         text: selData.text,
-        rects: selData.rects
+        rects: selData.rects,
+        anchor: selData.anchor || null
       };
 
       state.annotations.highlights.push(highlight);
       saveAnnotationsToStorage();
+      if (state.epubReflow) renderEpubAnnotations();
 
       const layer = viewport.querySelector(`.annotationLayer[data-page="${selData.page}"]`);
       if (layer) renderPageAnnotations(selData.page, layer);
@@ -1901,7 +2067,7 @@
           showToast('Comentario actualizado');
         }
       } else if (state.pendingSelection) {
-        const firstRect = state.pendingSelection.rects[0];
+        const firstRect = state.pendingSelection.rects[0] || { x: 0.02, y: 0 };
         const newComment = {
           id: uid(),
           page: state.pendingSelection.page,
@@ -1909,10 +2075,12 @@
           comment: content,
           x: Number(Math.max(0.02, firstRect.x - 0.012).toFixed(5)),
           y: Number(firstRect.y.toFixed(5)),
-          rects: state.pendingSelection.rects
+          rects: state.pendingSelection.rects,
+          anchor: state.pendingSelection.anchor || null
         };
         state.annotations.comments.push(newComment);
         saveAnnotationsToStorage();
+        if (state.epubReflow) renderEpubAnnotations();
 
         const layer = viewport.querySelector(`.annotationLayer[data-page="${newComment.page}"]`);
         if (layer) renderPageAnnotations(newComment.page, layer);
@@ -1950,6 +2118,7 @@
         state.annotations.comments = state.annotations.comments.filter(c => c.id !== commentObj.id);
         saveAnnotationsToStorage();
         commentTooltip.style.display = 'none';
+        if (state.epubReflow) renderEpubAnnotations();
         const layer = viewport.querySelector(`.annotationLayer[data-page="${commentObj.page}"]`);
         if (layer) renderPageAnnotations(commentObj.page, layer);
         showToast('Comentario eliminado');
@@ -1973,6 +2142,10 @@
     const NOTE_ANGLE = -90;
 
     function insertFreeTextOnCurrentPage() {
+      if (state.epubReflow) {
+        showToast('Las notas en el margen no están disponibles en EPUB. Usa un comentario (tecla 0).');
+        return;
+      }
       if (!state.pdfDoc) {
         showToast('Abre un documento primero');
         return;
@@ -2237,6 +2410,10 @@
        EXPORTACIÓN REAL DEL PDF CON ANOTACIONES INCRUSTADAS (Ctrl + P)
        ============================================================================ */
     async function exportAnnotatedPdf() {
+      if (state.epubReflow) {
+        showToast('El PDF anotado solo está disponible para PDF. En EPUB usa Exportar para IA (JSON/TXT).');
+        return;
+      }
       if (!window.PDFLib || (!state.pdfBytes && state.docType !== 'epub')) {
         showToast('Carga un documento PDF o EPUB primero');
         return;
@@ -2544,6 +2721,7 @@
        CONTROLES DE INTERFAZ Y EVENTOS
        ============================================================================ */
     function setLayoutMode(mode) {
+      if (state.epubReflow) return;
       state.layoutMode = mode;
       viewport.classList.remove('mode-horizontal', 'mode-spread', 'mode-vertical');
       viewport.classList.add(`mode-${mode}`);
@@ -2753,6 +2931,7 @@
       try {
         const isEpub = state.docType === 'epub';
         const thumb = isEpub ? makeEpubThumb(file.name) : await makePdfThumb();
+        const prevMeta = await libRead('meta', s => s.get(libIdFor(file.name, file.size))).catch(() => null);
         await libSave({
           id: libIdFor(file.name, file.size),
           name: file.name,
@@ -2760,6 +2939,8 @@
           size: file.size,
           numPages: state.numPages,
           lastPage: state.currentPage,
+          lastFrac: isEpub ? (state.epubFrac || 0) : undefined,
+          folderId: prevMeta ? (prevMeta.folderId || null) : (libFolderId || null),
           thumb,
           lastOpened: Date.now()
         }, buffer);
@@ -2790,68 +2971,302 @@
       }
     }
 
+    /* ===== Carpetas ===== */
+    var libFolderId = (function () { try { return localStorage.getItem('visor_lib_folder') || null; } catch (_) { return null; } })();
+
+    function getFolders() {
+      try {
+        const f = JSON.parse(localStorage.getItem('visor_folders') || '[]');
+        return Array.isArray(f) ? f : [];
+      } catch (_) { return []; }
+    }
+    function saveFolders(list) {
+      try { localStorage.setItem('visor_folders', JSON.stringify(list)); } catch (_) {}
+    }
+    function setLibFolder(id) {
+      libFolderId = id || null;
+      try {
+        if (libFolderId) localStorage.setItem('visor_lib_folder', libFolderId);
+        else localStorage.removeItem('visor_lib_folder');
+      } catch (_) {}
+      renderLibrary();
+    }
+
+    function createFolder() {
+      const name = (prompt('Nombre de la carpeta:') || '').trim();
+      if (!name) return null;
+      const f = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.slice(0, 60) };
+      const list = getFolders();
+      list.push(f);
+      saveFolders(list);
+      return f;
+    }
+
+    async function moveDoc(id, folderId) {
+      try {
+        const meta = await libRead('meta', s => s.get(id));
+        if (!meta) return;
+        meta.folderId = folderId || null;
+        await libSave(meta, null);
+      } catch (e) { console.warn(e); }
+      renderLibrary();
+    }
+
+    async function deleteFolder(folder) {
+      if (!confirm('¿Eliminar la carpeta "' + folder.name + '"?\nLos archivos no se borran: vuelven a la biblioteca.')) return;
+      try {
+        const items = (await libRead('meta', s => s.getAll())) || [];
+        for (const it of items) {
+          if (it.folderId === folder.id) { it.folderId = null; await libSave(it, null); }
+        }
+      } catch (e) { console.warn(e); }
+      saveFolders(getFolders().filter(f => f.id !== folder.id));
+      if (libFolderId === folder.id) { setLibFolder(null); } else { renderLibrary(); }
+    }
+
+    function renameFolder(folder) {
+      const name = (prompt('Nuevo nombre de la carpeta:', folder.name) || '').trim();
+      if (!name) return;
+      saveFolders(getFolders().map(f => f.id === folder.id ? { ...f, name: name.slice(0, 60) } : f));
+      renderLibrary();
+    }
+
+    function closeLibMenu() {
+      const m = document.getElementById('lib-menu');
+      if (m) m.remove();
+    }
+
+    function showMoveMenu(anchor, docId, currentFolder) {
+      closeLibMenu();
+      const m = document.createElement('div');
+      m.id = 'lib-menu';
+      const title = document.createElement('div');
+      title.className = 'lib-menu-title';
+      title.textContent = 'Mover a…';
+      m.appendChild(title);
+      const add = (label, fn) => {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); closeLibMenu(); fn(); });
+        m.appendChild(b);
+      };
+      if (currentFolder) add('Biblioteca (sin carpeta)', () => moveDoc(docId, null));
+      getFolders().filter(f => f.id !== currentFolder).forEach(f => add('📁 ' + f.name, () => moveDoc(docId, f.id)));
+      const sep = document.createElement('div');
+      sep.className = 'sep';
+      m.appendChild(sep);
+      add('+ Nueva carpeta…', async () => {
+        const f = createFolder();
+        if (f) await moveDoc(docId, f.id);
+      });
+      document.body.appendChild(m);
+      const r = anchor.getBoundingClientRect();
+      m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
+      let top = r.bottom + 4;
+      if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
+      m.style.top = top + 'px';
+    }
+
+    document.addEventListener('mousedown', (e) => {
+      const m = document.getElementById('lib-menu');
+      if (m && !m.contains(e.target)) closeLibMenu();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLibMenu(); });
+
+    // Zona donde se puede soltar un libro arrastrado (carpeta o botón "Biblioteca")
+    function attachDrop(el, folderId) {
+      const isDoc = (ev) => ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('text/plain');
+      el.addEventListener('dragover', (ev) => {
+        if (!isDoc(ev)) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+        el.classList.add('drop-ok');
+      });
+      el.addEventListener('dragleave', (ev) => {
+        if (!el.contains(ev.relatedTarget)) el.classList.remove('drop-ok');
+      });
+      el.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        el.classList.remove('drop-ok');
+        const d = ev.dataTransfer.getData('text/plain') || '';
+        if (d.startsWith('visor-doc:')) moveDoc(d.slice(10), folderId);
+      });
+    }
+
+    function makeDocCard(it) {
+      const card = document.createElement('div');
+      card.className = 'lib-card';
+      card.title = it.name;
+      card.draggable = true;
+      card.addEventListener('dragstart', (ev) => {
+        ev.dataTransfer.setData('text/plain', 'visor-doc:' + it.id);
+        ev.dataTransfer.effectAllowed = 'move';
+        card.style.opacity = '0.5';
+      });
+      card.addEventListener('dragend', () => { card.style.opacity = ''; });
+
+      const thumb = document.createElement('div');
+      thumb.className = 'lib-thumb';
+      const img = document.createElement('img');
+      img.src = it.thumb; img.alt = it.name;
+      thumb.appendChild(img);
+
+      const badge = document.createElement('span');
+      badge.className = 'lib-badge';
+      badge.textContent = it.type === 'epub' ? 'EPUB' : 'PDF';
+
+      const name = document.createElement('div');
+      name.className = 'lib-name';
+      name.textContent = it.name.replace(/\.(pdf|epub)$/i, '');
+
+      const del = document.createElement('button');
+      del.className = 'lib-del';
+      del.title = 'Quitar de la biblioteca';
+      del.textContent = '×';
+      del.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        if (!confirm('¿Quitar "' + it.name + '" de la biblioteca?')) return;
+        await libDelete(it.id);
+        renderLibrary();
+      });
+
+      const mv = document.createElement('button');
+      mv.className = 'lib-move';
+      mv.title = 'Mover a una carpeta';
+      mv.textContent = '📁';
+      mv.addEventListener('click', (ev) => { ev.stopPropagation(); showMoveMenu(mv, it.id, it.folderId || null); });
+
+      card.append(thumb, badge, name);
+      const epubPct = (it.type === 'epub' && typeof it.lastFrac === 'number') ? Math.round(it.lastFrac * 100) : null;
+      if (epubPct !== null || (it.lastPage && it.numPages)) {
+        const pt = document.createElement('div');
+        pt.className = 'lib-prog-text';
+        pt.textContent = epubPct !== null ? `${epubPct}% leído` : `Pág. ${it.lastPage} / ${it.numPages}`;
+        const bar = document.createElement('div');
+        bar.className = 'lib-prog-bar';
+        const fill = document.createElement('i');
+        fill.style.width = (epubPct !== null ? epubPct : Math.min(100, Math.round((it.lastPage / it.numPages) * 100))) + '%';
+        bar.appendChild(fill);
+        card.append(pt, bar);
+      }
+      card.append(mv, del);
+      card.addEventListener('click', () => openFromLibrary(it.id));
+      return card;
+    }
+
+    function makeFolderCard(folder, docs) {
+      const card = document.createElement('div');
+      card.className = 'lib-card';
+      card.title = folder.name;
+
+      const thumb = document.createElement('div');
+      thumb.className = 'lib-thumb lib-folder-thumb';
+      if (docs.length) {
+        docs.slice(0, 4).forEach(d => {
+          const im = document.createElement('img');
+          im.src = d.thumb; im.alt = '';
+          thumb.appendChild(im);
+        });
+      } else {
+        const e = document.createElement('div');
+        e.className = 'lib-folder-empty';
+        e.textContent = '📁';
+        thumb.appendChild(e);
+      }
+
+      const name = document.createElement('div');
+      name.className = 'lib-name';
+      name.textContent = '📁 ' + folder.name;
+
+      const cnt = document.createElement('div');
+      cnt.className = 'lib-prog-text';
+      cnt.textContent = docs.length + (docs.length === 1 ? ' archivo' : ' archivos');
+
+      const del = document.createElement('button');
+      del.className = 'lib-del';
+      del.title = 'Eliminar carpeta (los archivos se conservan)';
+      del.textContent = '×';
+      del.addEventListener('click', (ev) => { ev.stopPropagation(); deleteFolder(folder); });
+
+      const ren = document.createElement('button');
+      ren.className = 'lib-move';
+      ren.title = 'Renombrar carpeta';
+      ren.textContent = '✎';
+      ren.addEventListener('click', (ev) => { ev.stopPropagation(); renameFolder(folder); });
+
+      card.append(thumb, name, cnt, ren, del);
+      card.addEventListener('click', () => setLibFolder(folder.id));
+      attachDrop(card, folder.id);
+      return card;
+    }
+
     async function renderLibrary() {
       const section = document.getElementById('library-section');
       const strip = document.getElementById('library-strip');
+      const head = document.getElementById('library-head');
       try {
         const items = (await libRead('meta', s => s.getAll())) || [];
+        const folders = getFolders();
+        const folderIds = new Set(folders.map(f => f.id));
+        if (libFolderId && !folderIds.has(libFolderId)) libFolderId = null;
         items.sort((a, b) => b.lastOpened - a.lastOpened);
         strip.innerHTML = '';
-        if (!items.length) { section.classList.add('hidden'); return; }
+        head.innerHTML = '';
+
+        if (!items.length && !folders.length) { section.classList.add('hidden'); return; }
         section.classList.remove('hidden');
-        document.getElementById('library-count').textContent = items.length + (items.length === 1 ? ' archivo' : ' archivos');
 
-        for (const it of items) {
-          const card = document.createElement('div');
-          card.className = 'lib-card';
-          card.title = it.name;
+        const newBtn = document.getElementById('btn-new-folder');
+        newBtn.style.display = libFolderId ? 'none' : '';
 
-          const thumb = document.createElement('div');
-          thumb.className = 'lib-thumb';
-          const img = document.createElement('img');
-          img.src = it.thumb; img.alt = it.name;
-          thumb.appendChild(img);
+        if (libFolderId) {
+          const folder = folders.find(f => f.id === libFolderId);
+          const back = document.createElement('button');
+          back.className = 'lib-chip';
+          back.textContent = '‹ Biblioteca';
+          back.title = 'Volver (también puedes soltar aquí un libro para sacarlo de la carpeta)';
+          back.addEventListener('click', () => setLibFolder(null));
+          attachDrop(back, null);
+          const t = document.createElement('span');
+          t.className = 'lib-title';
+          t.textContent = '📁 ' + folder.name;
+          head.append(back, t);
 
-          const badge = document.createElement('span');
-          badge.className = 'lib-badge';
-          badge.textContent = it.type === 'epub' ? 'EPUB' : 'PDF';
-
-          const name = document.createElement('div');
-          name.className = 'lib-name';
-          name.textContent = it.name.replace(/\.(pdf|epub)$/i, '');
-
-          const del = document.createElement('button');
-          del.className = 'lib-del';
-          del.title = 'Quitar de la biblioteca';
-          del.textContent = '×';
-          del.addEventListener('click', async (ev) => {
-            ev.stopPropagation();
-            if (!confirm('¿Quitar "' + it.name + '" de la biblioteca?')) return;
-            await libDelete(it.id);
-            renderLibrary();
-          });
-
-          card.append(thumb, badge, name);
-          if (it.lastPage && it.numPages) {
-            const pt = document.createElement('div');
-            pt.className = 'lib-prog-text';
-            pt.textContent = `Pág. ${it.lastPage} / ${it.numPages}`;
-            const bar = document.createElement('div');
-            bar.className = 'lib-prog-bar';
-            const fill = document.createElement('i');
-            fill.style.width = Math.min(100, Math.round((it.lastPage / it.numPages) * 100)) + '%';
-            bar.appendChild(fill);
-            card.append(pt, bar);
+          const docs = items.filter(it => it.folderId === libFolderId);
+          document.getElementById('library-count').textContent = docs.length + (docs.length === 1 ? ' archivo' : ' archivos');
+          if (!docs.length) {
+            const e = document.createElement('div');
+            e.className = 'lib-empty';
+            e.textContent = 'Carpeta vacía. En la biblioteca, arrastra un libro sobre esta carpeta o usa su botón 📁.';
+            strip.appendChild(e);
           }
-          card.append(del);
-          card.addEventListener('click', () => openFromLibrary(it.id));
-          strip.appendChild(card);
+          docs.forEach(it => strip.appendChild(makeDocCard(it)));
+        } else {
+          const t = document.createElement('span');
+          t.className = 'lib-title';
+          t.textContent = 'Biblioteca';
+          head.appendChild(t);
+
+          const loose = items.filter(it => !it.folderId || !folderIds.has(it.folderId));
+          const parts = [];
+          if (folders.length) parts.push(folders.length + (folders.length === 1 ? ' carpeta' : ' carpetas'));
+          parts.push(loose.length + (loose.length === 1 ? ' archivo suelto' : ' archivos sueltos'));
+          document.getElementById('library-count').textContent = parts.join(' · ');
+
+          // Primero las carpetas, después los libros sueltos
+          folders.forEach(f => strip.appendChild(makeFolderCard(f, items.filter(it => it.folderId === f.id))));
+          loose.forEach(it => strip.appendChild(makeDocCard(it)));
         }
       } catch (e) {
         console.warn('Biblioteca no disponible:', e);
         section.classList.add('hidden');
       }
     }
+
+    document.getElementById('btn-new-folder').addEventListener('click', () => {
+      if (createFolder()) renderLibrary();
+    });
 
     // La rueda del mouse mueve la tira de miniaturas en horizontal
     document.getElementById('library-strip').addEventListener('wheel', (e) => {
@@ -2981,7 +3396,7 @@
     }
 
     function scrollByPages(deltaPages) {
-      if (!state.pdfDoc || !state.numPages) return;
+      if (!state.pdfDoc || !state.numPages || state.epubReflow) return;
 
       // Modo pliego: siempre se muestran 2 hojas completas en pantalla
       if (state.layoutMode === 'spread' && state.numPages >= 2) {
@@ -3113,6 +3528,15 @@
     }
 
     function saveReadingNow() {
+      if (state.epubReflow) {
+        const k = readingKey();
+        if (!k || !state.readingReady) return;
+        try {
+          localStorage.setItem(k, JSON.stringify({ epub: state.epubAnchor || null, frac: state.epubFrac || 0, t: Date.now() }));
+        } catch (_) {}
+        if (state.libraryId) updateLibraryProgress(state.libraryId, state.currentPage, state.numPages, state.epubFrac || 0);
+        return;
+      }
       const key = readingKey();
       if (!key || !state.readingReady || !state.pdfDoc || !state.fitScale) return;
       try {
@@ -3133,12 +3557,13 @@
       readingSaveTimer = setTimeout(saveReadingNow, 600);
     }
 
-    async function updateLibraryProgress(id, page, total) {
+    async function updateLibraryProgress(id, page, total, frac) {
       try {
         const meta = await libRead('meta', s => s.get(id));
         if (!meta) return;
         meta.lastPage = page;
         meta.numPages = total;
+        if (typeof frac === 'number') meta.lastFrac = frac;
         await libSave(meta, null);
       } catch (_) {}
     }
@@ -3182,6 +3607,7 @@
        ============================================================================ */
     function goToPage(n, instant = false) {
       if (!state.pdfDoc || !state.numPages) return;
+      if (state.epubReflow) { epubGoToChapter(Math.min(state.numPages, Math.max(1, Math.round(Number(n) || 1))) - 1); return; }
       n = Math.min(state.numPages, Math.max(1, Math.round(Number(n) || 1)));
       const behavior = instant ? 'instant' : 'smooth';
 
@@ -3221,6 +3647,7 @@
       gotoPopup.classList.add('open');
       gotoInput.focus();
       gotoInput.select();
+      if (typeof onGotoOpened === 'function') onGotoOpened();
     }
     function closeGoto() {
       gotoPopup.classList.remove('open');
@@ -3237,7 +3664,10 @@
       if (searchCache.texts[i] !== undefined) return searchCache.texts[i];
       let t = '';
       try {
-        if (state.docType === 'epub') {
+        if (state.epubReflow) {
+          const chEl = epubChapterEl(i - 1);
+          t = chEl ? epubTextNodes(chEl).arr.map(x => x.node.nodeValue).join('') : '';
+        } else if (state.docType === 'epub') {
           t = new DOMParser().parseFromString(state.epubPages[i - 1] || '', 'text/html').body.textContent || '';
         } else {
           const page = await state.pdfDoc.getPage(i);
@@ -3264,12 +3694,17 @@
         text.slice(idx + qLen, end) + (end < text.length ? '…' : '')
       );
       row.append(b, sp);
-      row.addEventListener('click', () => { goToPage(page); closeGoto(); });
+      row.addEventListener('click', () => {
+        if (state.epubReflow) epubScrollToMatch(page - 1, searchCache.lastQuery || '');
+        else goToPage(page);
+        closeGoto();
+      });
       gotoResults.appendChild(row);
     }
 
     async function runSearch(query) {
       const token = ++searchToken;
+      searchCache.lastQuery = query;
       const q = normText(query);
       gotoResults.innerHTML = '';
       const status = document.createElement('div');
@@ -3621,10 +4056,15 @@
       const m = document.getElementById('progress-marker');
       if (!m) return;
       if (!state.pdfDoc) { m.style.display = 'none'; return; }
-      const vertical = state.layoutMode === 'vertical';
-      const max = vertical ? viewport.scrollHeight - viewport.clientHeight : viewport.scrollWidth - viewport.clientWidth;
-      const cur = vertical ? viewport.scrollTop : viewport.scrollLeft;
-      const f = max > 0 ? Math.min(1, Math.max(0, cur / max)) : 0;
+      let f;
+      if (state.epubReflow) {
+        f = epubFrac();
+      } else {
+        const vertical = state.layoutMode === 'vertical';
+        const max = vertical ? viewport.scrollHeight - viewport.clientHeight : viewport.scrollWidth - viewport.clientWidth;
+        const cur = vertical ? viewport.scrollTop : viewport.scrollLeft;
+        f = max > 0 ? Math.min(1, Math.max(0, cur / max)) : 0;
+      }
 
       m.style.display = 'block';
       const mh = m.offsetHeight || 38;
@@ -3642,6 +4082,592 @@
 
     viewport.addEventListener('scroll', scheduleProgress, { passive: true });
     window.addEventListener('resize', scheduleProgress);
+
+    /* ============================================================================
+       LECTOR EPUB FLUIDO (sin páginas) + AJUSTES + ANOTACIONES ANCLADAS AL TEXTO
+       ============================================================================ */
+    const epubReader = document.getElementById('epub-reader');
+    const epubFlow = document.getElementById('epub-flow');
+    const epubPanel = document.getElementById('epub-panel');
+
+    const EPUB_FONTS = {
+      georgia:  { label: 'Georgia (serif)', css: "Georgia, 'Times New Roman', serif" },
+      palatino: { label: 'Palatino', css: "'Palatino Linotype', Palatino, 'Book Antiqua', serif" },
+      literata: { label: 'Literata', css: "'Literata', Georgia, serif", gf: 'Literata:ital,wght@0,400;0,500;0,700;1,400;1,700' },
+      merri:    { label: 'Merriweather', css: "'Merriweather', Georgia, serif", gf: 'Merriweather:ital,wght@0,400;0,700;1,400;1,700' },
+      inter:    { label: 'Inter (sans)', css: "'Inter', 'Segoe UI', sans-serif" },
+      atkinson: { label: 'Atkinson Hyperlegible', css: "'Atkinson Hyperlegible', 'Segoe UI', sans-serif", gf: 'Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700' },
+      verdana:  { label: 'Verdana', css: 'Verdana, Geneva, sans-serif' },
+      mono:     { label: 'JetBrains Mono', css: "'JetBrains Mono', Consolas, monospace" }
+    };
+    const EPUB_DEFAULTS = { mode: 'scroll', font: 'georgia', size: 19, lh: 1.7, width: 700, vpad: 48, para: 0.6, ls: 0,
+      weight: 400, justify: true, indent: false, hyphens: false, color: '', bg: '' };
+
+    let epubPrefs = (function () {
+      try { return Object.assign({}, EPUB_DEFAULTS, JSON.parse(localStorage.getItem('visor_epub_prefs') || '{}')); }
+      catch (_) { return Object.assign({}, EPUB_DEFAULTS); }
+    })();
+    function saveEpubPrefs() { try { localStorage.setItem('visor_epub_prefs', JSON.stringify(epubPrefs)); } catch (_) {} }
+
+    var epubStep = 0;
+    var epubPendingAnchor = null, epubRelayoutRaf = 0, epubPosTimer = 0, epubFlipLock = 0;
+
+    function epubIsCols() { return epubPrefs.mode !== 'scroll'; }
+    function epubClamp01(v) { return Math.min(1, Math.max(0, v)); }
+
+    const epubLoadedFonts = new Set();
+    function ensureEpubFont(key) {
+      const f = EPUB_FONTS[key];
+      if (!f || !f.gf || epubLoadedFonts.has(key)) return;
+      epubLoadedFonts.add(key);
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=' + f.gf + '&display=swap';
+      document.head.appendChild(l);
+    }
+
+    function applyEpubVars() {
+      const p = epubPrefs;
+      ensureEpubFont(p.font);
+      const st = epubReader.style;
+      st.setProperty('--e-font', (EPUB_FONTS[p.font] || EPUB_FONTS.georgia).css);
+      st.setProperty('--e-size', p.size + 'px');
+      st.setProperty('--e-lh', String(p.lh));
+      st.setProperty('--e-width', p.width + 'px');
+      st.setProperty('--e-vpad', p.vpad + 'px');
+      st.setProperty('--e-para', p.para + 'em');
+      st.setProperty('--e-ls', p.ls + 'em');
+      st.setProperty('--e-weight', String(p.weight));
+      st.setProperty('--e-align', p.justify ? 'justify' : 'left');
+      st.setProperty('--e-hyph', p.hyphens ? 'auto' : 'manual');
+      st.setProperty('--e-indent', p.indent ? '1.6em' : '0');
+      st.color = p.color || '';
+      st.backgroundColor = p.bg || '';
+      epubReader.classList.toggle('cols', epubIsCols());
+      epubFlow.setAttribute('lang', 'es');
+
+      if (epubIsCols()) {
+        const n = p.mode === 'cols2' ? 2 : 1;
+        const gap = Math.round(Math.max(48, p.width * 0.16));
+        const avail = window.innerWidth - Math.max(48, Math.round(window.innerWidth * 0.1));
+        const colW = Math.max(220, Math.min(p.width, (avail - gap * (n - 1)) / n));
+        const flowW = Math.round(n * colW + (n - 1) * gap);
+        st.setProperty('--e-cols', String(n));
+        st.setProperty('--e-gap', gap + 'px');
+        st.setProperty('--e-flow-w', flowW + 'px');
+        st.setProperty('--e-hpad', Math.max(0, Math.round((window.innerWidth - flowW) / 2)) + 'px');
+        st.setProperty('--e-colh', Math.max(200, window.innerHeight - 2 * p.vpad) + 'px');
+        epubStep = flowW + gap;
+      }
+    }
+
+    /* ---------- Texto <-> posiciones (las anotaciones guardan desplazamientos de texto) ---------- */
+    function epubChapterEl(i) { return epubFlow.querySelector('.epub-ch[data-ch="' + i + '"]'); }
+
+    function epubTextNodes(root) {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const arr = [];
+      let pos = 0, n;
+      while ((n = w.nextNode())) { arr.push({ node: n, start: pos }); pos += n.nodeValue.length; }
+      return { arr, total: pos };
+    }
+
+    function epubOffsetOf(node, off) {
+      const el = node.nodeType === 3 ? node.parentElement : node;
+      const chEl = el && el.closest ? el.closest('.epub-ch') : null;
+      if (!chEl) return null;
+      const r = document.createRange();
+      r.setStart(chEl, 0);
+      try { r.setEnd(node, off); } catch (_) { return null; }
+      return { ch: Number(chEl.dataset.ch), off: r.toString().length };
+    }
+
+    function epubCaretAt(x, y) {
+      if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(x, y);
+        return pos ? { node: pos.offsetNode, offset: pos.offset } : null;
+      }
+      if (document.caretRangeFromPoint) {
+        const r = document.caretRangeFromPoint(x, y);
+        return r ? { node: r.startContainer, offset: r.startOffset } : null;
+      }
+      return null;
+    }
+
+    function epubGetAnchor() {
+      const cols = epubIsCols();
+      const hpad = parseFloat(epubReader.style.getPropertyValue('--e-hpad')) || 0;
+      const vpad = parseFloat(epubReader.style.getPropertyValue('--e-vpad')) || 0;
+      const xs = cols ? [hpad + 12, hpad + 40] : [window.innerWidth / 2, window.innerWidth / 2 - 60];
+      const ys = cols ? [vpad + 14, vpad + 40, vpad + 70] : [60, 90, 130, 180];
+      for (const y of ys) {
+        for (const x of xs) {
+          const c = epubCaretAt(x, y);
+          if (c && c.node && epubFlow.contains(c.node)) {
+            const a = epubOffsetOf(c.node, c.offset);
+            if (a) return a;
+          }
+        }
+      }
+      return null;
+    }
+
+    function epubRangeAt(ch, off) {
+      const chEl = epubChapterEl(ch);
+      if (!chEl) return null;
+      const { arr } = epubTextNodes(chEl);
+      if (!arr.length) return chEl;
+      let hit = arr[arr.length - 1];
+      for (const t of arr) { if (off < t.start + t.node.nodeValue.length) { hit = t; break; } }
+      const len = hit.node.nodeValue.length;
+      const o = Math.max(0, Math.min(len, off - hit.start));
+      const r = document.createRange();
+      r.setStart(hit.node, o);
+      r.setEnd(hit.node, Math.min(len, o + 1));
+      return r;
+    }
+
+    function epubScrollToAnchor(a, smooth) {
+      if (!a) return;
+      const r = epubRangeAt(a.ch, a.off);
+      if (!r) return;
+      let rect = r.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) rect = epubChapterEl(a.ch).getBoundingClientRect();
+      const behavior = smooth ? 'smooth' : 'instant';
+      if (epubIsCols()) {
+        const hpad = parseFloat(epubReader.style.getPropertyValue('--e-hpad')) || 0;
+        const contentX = rect.left + epubReader.scrollLeft - hpad;
+        const page = Math.max(0, Math.floor((contentX + 2) / epubStep));
+        epubReader.scrollTo({ left: page * epubStep, behavior });
+      } else {
+        epubReader.scrollTo({ top: Math.max(0, epubReader.scrollTop + rect.top - 70), behavior });
+      }
+    }
+
+    function epubGoToChapter(i) {
+      epubScrollToAnchor({ ch: i, off: 0 }, true);
+      setTimeout(updateEpubPosition, 450);
+    }
+
+    function foldWithMap(str) {
+      let f = '';
+      const map = [];
+      for (let i = 0; i < str.length; i++) {
+        const c = str[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        for (let k = 0; k < c.length; k++) map.push(i);
+        f += c;
+      }
+      return { f, map };
+    }
+
+    function epubScrollToMatch(ch, query) {
+      const chEl = epubChapterEl(ch);
+      if (!chEl || !query) { epubGoToChapter(ch); return; }
+      const { arr } = epubTextNodes(chEl);
+      const raw = arr.map(x => x.node.nodeValue).join('');
+      const { f, map } = foldWithMap(raw);
+      const q = foldWithMap(query).f;
+      const idx = f.indexOf(q);
+      if (idx < 0) { epubGoToChapter(ch); return; }
+      const start = map[idx];
+      const end = Math.min(raw.length, map[Math.min(map.length - 1, idx + q.length - 1)] + 1);
+      epubScrollToAnchor({ ch, off: start }, false);
+      try {
+        const find = (pos) => { for (let k = arr.length - 1; k >= 0; k--) if (pos >= arr[k].start) return arr[k]; return arr[0]; };
+        const a = find(start), b = find(Math.max(start, end - 1));
+        window.getSelection().setBaseAndExtent(a.node, start - a.start, b.node, Math.min(b.node.nodeValue.length, end - b.start));
+      } catch (_) {}
+      setTimeout(updateEpubPosition, 300);
+    }
+
+    /* ---------- Posición, indicador y progreso ---------- */
+    function epubFrac() {
+      if (epubIsCols()) {
+        const m = epubReader.scrollWidth - epubReader.clientWidth;
+        return m > 0 ? epubClamp01(epubReader.scrollLeft / m) : 0;
+      }
+      const m = epubReader.scrollHeight - epubReader.clientHeight;
+      return m > 0 ? epubClamp01(epubReader.scrollTop / m) : 0;
+    }
+
+    function updateEpubPill() {
+      if (!state.epubReflow) return;
+      const pct = Math.round((state.epubFrac || 0) * 100);
+      pagePill.textContent = (state.numPages > 1 ? `Cap. ${state.currentPage} / ${state.numPages} · ` : '') + pct + '%  ⌕';
+    }
+
+    function updateEpubPosition() {
+      if (!state.epubReflow) return;
+      const a = epubGetAnchor();
+      if (a) { state.epubAnchor = a; state.currentPage = a.ch + 1; }
+      state.epubFrac = epubFrac();
+      updatePageIndicator();
+      scheduleSaveReading();
+    }
+
+    epubReader.addEventListener('scroll', () => {
+      scheduleProgress();
+      if (!epubPosTimer) epubPosTimer = setTimeout(() => { epubPosTimer = 0; updateEpubPosition(); }, 120);
+    }, { passive: true });
+
+    function epubRelayout() {
+      if (!state.epubReflow) return;
+      if (!epubPendingAnchor) epubPendingAnchor = epubGetAnchor() || state.epubAnchor || { ch: 0, off: 0 };
+      if (epubRelayoutRaf) return;
+      epubRelayoutRaf = requestAnimationFrame(() => {
+        epubRelayoutRaf = 0;
+        const a = epubPendingAnchor;
+        epubPendingAnchor = null;
+        applyEpubVars();
+        epubScrollToAnchor(a, false);
+        updateEpubPosition();
+      });
+    }
+
+    function restoreEpubReading() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(readingKey()) || 'null'); } catch (_) {}
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (saved && saved.epub) {
+          epubScrollToAnchor(saved.epub, false);
+        } else if (saved && typeof saved.frac === 'number') {
+          if (epubIsCols()) epubReader.scrollLeft = Math.round(saved.frac * (epubReader.scrollWidth - epubReader.clientWidth) / epubStep) * epubStep;
+          else epubReader.scrollTop = saved.frac * (epubReader.scrollHeight - epubReader.clientHeight);
+        }
+        setTimeout(() => { state.readingReady = true; updateEpubPosition(); }, 250);
+      }));
+    }
+
+    /* ---------- Abrir / cerrar ---------- */
+    function openEpubReflow(chapters, fileName) {
+      viewport.querySelectorAll('.pdf-page-wrapper').forEach(el => el.remove());
+      state.renderTasks.forEach(t => { try { t.cancel(); } catch (_) {} });
+      state.renderedPages.clear();
+
+      state.docType = 'epub';
+      state.epubReflow = true;
+      state.pdfDoc = { isEpub: true };
+      state.pdfBytes = null;
+      state.epubPages = [];
+      state.epubChapters = chapters;
+      state.fileName = fileName || 'libro.epub';
+      state.numPages = chapters.length;
+      state.currentPage = 1;
+      state.epubAnchor = null;
+      state.epubFrac = 0;
+      state.docFingerprint = `epubr_${state.fileName}_${chapters.length}`;
+      state.pageBaseDimensions = [];
+
+      document.body.classList.add('epub-reflow');
+      epubFlow.innerHTML = chapters.map((c, i) => `<section class="epub-ch" data-ch="${i}">${c.html}</section>`).join('');
+      epubReader.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      epubReader.classList.add('on');
+      emptyState.style.display = 'none';
+
+      const restored = loadAnnotationsFromStorage();
+      applyEpubVars();
+      renderEpubAnnotations();
+      syncEpubPanel();
+      positionEpubPanel();
+      updatePageIndicator();
+      revealHud();
+      restoreEpubReading();
+
+      const hasNotes = state.annotations.highlights.length || state.annotations.comments.length;
+      showToast(restored && hasNotes ? 'EPUB cargado y anotaciones restauradas' : `EPUB cargado (${chapters.length} secciones)`);
+    }
+
+    function closeEpubReader() {
+      state.epubReflow = false;
+      state.epubChapters = [];
+      document.body.classList.remove('epub-reflow');
+      epubReader.classList.remove('on', 'cols');
+      epubFlow.innerHTML = '';
+      hideEhlChip();
+    }
+
+    /* ---------- Anotaciones ancladas al texto ---------- */
+    function captureEpubSelection() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+      const range = sel.getRangeAt(0);
+      const startEl = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+      const chEl = startEl && startEl.closest ? startEl.closest('.epub-ch') : null;
+      if (!chEl || !epubFlow.contains(chEl)) return null;
+
+      const pre = document.createRange();
+      pre.setStart(chEl, 0);
+      pre.setEnd(range.startContainer, range.startOffset);
+      let start = pre.toString().length;
+
+      const endRange = range.cloneRange();
+      if (!chEl.contains(range.endContainer)) endRange.setEnd(chEl, chEl.childNodes.length);
+      const raw = endRange.toString();
+      const lead = raw.length - raw.trimStart().length;
+      const trail = raw.length - raw.trimEnd().length;
+      const len = raw.length - lead - trail;
+      if (len < 1) return null;
+      start += lead;
+      return {
+        page: Number(chEl.dataset.ch) + 1,
+        text: raw.replace(/\s+/g, ' ').trim(),
+        rects: [],
+        anchor: { ch: Number(chEl.dataset.ch), start, end: start + len }
+      };
+    }
+
+    function epubWrapRange(root, start, end, make) {
+      const { arr } = epubTextNodes(root);
+      for (const { node, start: ns } of arr) {
+        const ne = ns + node.nodeValue.length;
+        if (ne <= start || ns >= end) continue;
+        const s0 = Math.max(start, ns) - ns, e0 = Math.min(end, ne) - ns;
+        let target = node;
+        if (s0 > 0) target = target.splitText(s0);
+        if (e0 - s0 < target.nodeValue.length) target.splitText(e0 - s0);
+        const m = make();
+        target.parentNode.insertBefore(m, target);
+        m.appendChild(target);
+      }
+    }
+
+    function hexToRgba(hex, a) {
+      const h = String(hex || '#FFEA00').replace('#', '');
+      const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    }
+
+    function renderEpubAnnotations() {
+      if (!state.epubReflow) return;
+      epubFlow.querySelectorAll('mark.ehl, mark.ecm').forEach(m => {
+        const par = m.parentNode;
+        while (m.firstChild) par.insertBefore(m.firstChild, m);
+        par.removeChild(m);
+        par.normalize();
+      });
+      for (const h of state.annotations.highlights) {
+        const a = h.anchor;
+        if (!a) continue;
+        const root = epubChapterEl(a.ch);
+        if (!root) continue;
+        epubWrapRange(root, a.start, a.end, () => {
+          const m = document.createElement('mark');
+          m.className = 'ehl';
+          m.dataset.id = h.id;
+          m.style.backgroundColor = hexToRgba(h.colorHex, 0.42);
+          return m;
+        });
+      }
+      for (const c of state.annotations.comments) {
+        const a = c.anchor;
+        if (!a) continue;
+        const root = epubChapterEl(a.ch);
+        if (!root) continue;
+        epubWrapRange(root, a.start, a.end, () => {
+          const m = document.createElement('mark');
+          m.className = 'ecm';
+          m.dataset.cid = c.id;
+          return m;
+        });
+      }
+    }
+
+    epubFlow.addEventListener('mouseover', (e) => {
+      const m = e.target.closest && e.target.closest('mark.ecm');
+      if (!m) return;
+      const c = state.annotations.comments.find(x => x.id === m.dataset.cid);
+      if (c) showCommentTooltip(c, m);
+    });
+    epubFlow.addEventListener('mouseout', (e) => {
+      if (e.target.closest && e.target.closest('mark.ecm')) scheduleHideCommentTooltip();
+    });
+
+    // Clic sobre un subrayado: aparece "Quitar subrayado"
+    let ehlChip = null;
+    function hideEhlChip() { if (ehlChip) { ehlChip.remove(); ehlChip = null; } }
+    epubFlow.addEventListener('click', (e) => {
+      hideEhlChip();
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const m = e.target.closest && e.target.closest('mark.ehl');
+      if (!m) return;
+      ehlChip = document.createElement('div');
+      ehlChip.id = 'ehl-chip';
+      ehlChip.textContent = '🗑 Quitar subrayado';
+      ehlChip.style.left = Math.min(e.clientX, window.innerWidth - 190) + 'px';
+      ehlChip.style.top = (e.clientY + 14) + 'px';
+      ehlChip.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        state.annotations.highlights = state.annotations.highlights.filter(h => h.id !== m.dataset.id);
+        saveAnnotationsToStorage();
+        renderEpubAnnotations();
+        hideEhlChip();
+        showToast('Subrayado eliminado');
+      });
+      document.body.appendChild(ehlChip);
+    });
+    document.addEventListener('mousedown', (e) => { if (ehlChip && !ehlChip.contains(e.target)) hideEhlChip(); });
+    epubReader.addEventListener('scroll', hideEhlChip, { passive: true });
+
+    /* ---------- Teclado y rueda ---------- */
+    function epubFlip(dir) {
+      if (!epubIsCols()) return;
+      const cur = Math.round(epubReader.scrollLeft / epubStep);
+      const max = Math.max(0, Math.round((epubReader.scrollWidth - epubReader.clientWidth) / epubStep));
+      const target = Math.min(max, Math.max(0, cur + dir));
+      epubReader.scrollTo({ left: target * epubStep, behavior: 'smooth' });
+    }
+    function epubScreen(dir) {
+      epubReader.scrollBy({ top: dir * epubReader.clientHeight * 0.9, behavior: 'smooth' });
+    }
+    function epubSetSize(v) {
+      epubPrefs.size = Math.min(40, Math.max(12, v));
+      saveEpubPrefs();
+      syncEpubPanel();
+      epubRelayout();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!state.epubReflow) return;
+      const t = e.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const cols = epubIsCols();
+      let handled = true;
+      switch (e.key) {
+        case 'ArrowRight': case 'PageDown': cols ? epubFlip(1) : epubScreen(1); break;
+        case 'ArrowLeft': case 'PageUp': cols ? epubFlip(-1) : epubScreen(-1); break;
+        case ' ': cols ? epubFlip(e.shiftKey ? -1 : 1) : epubScreen(e.shiftKey ? -1 : 1); break;
+        case 'ArrowDown': cols ? epubFlip(1) : epubReader.scrollBy({ top: 80, behavior: 'smooth' }); break;
+        case 'ArrowUp': cols ? epubFlip(-1) : epubReader.scrollBy({ top: -80, behavior: 'smooth' }); break;
+        case 'Home': epubReader.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); break;
+        case 'End': epubReader.scrollTo({ top: epubReader.scrollHeight, left: epubReader.scrollWidth, behavior: 'smooth' }); break;
+        case '+': case '=': epubSetSize(epubPrefs.size + 1); break;
+        case '-': epubSetSize(epubPrefs.size - 1); break;
+        default: handled = false;
+      }
+      if (handled) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+
+    epubReader.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {                       // Ctrl + rueda = tamaño de letra
+        e.preventDefault();
+        epubSetSize(epubPrefs.size + (e.deltaY < 0 ? 1 : -1));
+        return;
+      }
+      if (epubIsCols()) {                                 // en columnas, la rueda cambia de "página"
+        e.preventDefault();
+        const now = Date.now();
+        if (now - epubFlipLock < 260) return;
+        epubFlipLock = now;
+        epubFlip((e.deltaY || e.deltaX) > 0 ? 1 : -1);
+      }
+    }, { passive: false });
+
+    window.addEventListener('resize', () => { if (state.epubReflow) { epubRelayout(); positionEpubPanel(); } });
+
+    /* ---------- Barra de ajustes ---------- */
+    function positionEpubPanel() {
+      const w = topHud.getBoundingClientRect().width;
+      if (w) epubPanel.style.setProperty('--hud-w', Math.round(w) + 'px');
+    }
+
+    const EP_RANGES = {
+      'r-size':  { key: 'size',  out: 'o-size',  fmt: v => v + ' px' },
+      'r-lh':    { key: 'lh',    out: 'o-lh',    fmt: v => Number(v).toFixed(2) },
+      'r-width': { key: 'width', out: 'o-width', fmt: v => v + ' px' },
+      'r-vpad':  { key: 'vpad',  out: 'o-vpad',  fmt: v => v + ' px' },
+      'r-para':  { key: 'para',  out: 'o-para',  fmt: v => Number(v).toFixed(1) + ' em' },
+      'r-ls':    { key: 'ls',    out: 'o-ls',    fmt: v => Number(v).toFixed(3) + ' em' }
+    };
+
+    function syncEpubPanel() {
+      for (const id in EP_RANGES) {
+        const r = EP_RANGES[id];
+        document.getElementById(id).value = epubPrefs[r.key];
+        document.getElementById(r.out).textContent = r.fmt(epubPrefs[r.key]);
+      }
+      document.getElementById('ep-font').value = epubPrefs.font;
+      document.querySelectorAll('#ep-mode button').forEach(b => b.classList.toggle('on', b.dataset.v === epubPrefs.mode));
+      document.querySelectorAll('#ep-weight button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === Number(epubPrefs.weight)));
+      document.getElementById('c-justify').checked = !!epubPrefs.justify;
+      document.getElementById('c-indent').checked = !!epubPrefs.indent;
+      document.getElementById('c-hyphens').checked = !!epubPrefs.hyphens;
+      if (epubPrefs.color) document.getElementById('k-color').value = epubPrefs.color;
+      if (epubPrefs.bg) document.getElementById('k-bg').value = epubPrefs.bg;
+    }
+
+    (function bindEpubPanel() {
+      const fontSel = document.getElementById('ep-font');
+      Object.keys(EPUB_FONTS).forEach(k => {
+        const o = document.createElement('option');
+        o.value = k; o.textContent = EPUB_FONTS[k].label;
+        fontSel.appendChild(o);
+      });
+      const change = () => { saveEpubPrefs(); syncEpubPanel(); epubRelayout(); };
+
+      for (const id in EP_RANGES) {
+        document.getElementById(id).addEventListener('input', (e) => {
+          epubPrefs[EP_RANGES[id].key] = Number(e.target.value);
+          document.getElementById(EP_RANGES[id].out).textContent = EP_RANGES[id].fmt(e.target.value);
+          saveEpubPrefs();
+          epubRelayout();
+        });
+      }
+      fontSel.addEventListener('change', () => { epubPrefs.font = fontSel.value; change(); });
+      document.querySelectorAll('#ep-mode button').forEach(b => b.addEventListener('click', () => { epubPrefs.mode = b.dataset.v; change(); }));
+      document.querySelectorAll('#ep-weight button').forEach(b => b.addEventListener('click', () => { epubPrefs.weight = Number(b.dataset.v); change(); }));
+      document.getElementById('c-justify').addEventListener('change', (e) => { epubPrefs.justify = e.target.checked; change(); });
+      document.getElementById('c-indent').addEventListener('change', (e) => { epubPrefs.indent = e.target.checked; change(); });
+      document.getElementById('c-hyphens').addEventListener('change', (e) => { epubPrefs.hyphens = e.target.checked; change(); });
+      document.getElementById('k-color').addEventListener('input', (e) => { epubPrefs.color = e.target.value; saveEpubPrefs(); epubReader.style.color = epubPrefs.color; });
+      document.getElementById('k-bg').addEventListener('input', (e) => { epubPrefs.bg = e.target.value; saveEpubPrefs(); epubReader.style.backgroundColor = epubPrefs.bg; });
+      document.getElementById('k-color-auto').addEventListener('click', () => { epubPrefs.color = ''; change(); });
+      document.getElementById('k-bg-auto').addEventListener('click', () => { epubPrefs.bg = ''; change(); });
+      document.getElementById('ep-reset').addEventListener('click', () => { epubPrefs = Object.assign({}, EPUB_DEFAULTS); change(); showToast('Ajustes restablecidos'); });
+
+      const collapseBtn = document.getElementById('ep-collapse');
+      const setCollapsed = (c) => {
+        epubPanel.classList.toggle('collapsed', c);
+        collapseBtn.textContent = c ? '›' : '‹';
+        try { localStorage.setItem('visor_epub_panel_collapsed', c ? '1' : '0'); } catch (_) {}
+      };
+      collapseBtn.addEventListener('click', () => setCollapsed(!epubPanel.classList.contains('collapsed')));
+      let startCollapsed = window.innerWidth < 900;
+      try { const v = localStorage.getItem('visor_epub_panel_collapsed'); if (v !== null) startCollapsed = v === '1'; } catch (_) {}
+      setCollapsed(startCollapsed);
+
+      epubPanel.addEventListener('mouseenter', () => clearTimeout(state.hudTimer));
+      epubPanel.addEventListener('mouseleave', revealHud);
+      document.getElementById('btn-ui-size').addEventListener('click', () => setTimeout(positionEpubPanel, 60));
+    })();
+
+    /* ---------- Ir a capítulo / buscar texto ---------- */
+    function onGotoOpened() {
+      const hint = document.getElementById('goto-hint');
+      if (state.epubReflow) {
+        gotoInput.placeholder = 'N.º de capítulo o texto a buscar…';
+        hint.textContent = 'Número + Enter = ir a ese capítulo · Texto + Enter = buscar · Esc cierra';
+        if (!gotoInput.value.trim()) renderEpubChapterList();
+      } else {
+        gotoInput.placeholder = 'N.º de página o texto a buscar…';
+        hint.textContent = 'Número + Enter = ir a esa página · Texto + Enter = buscar · Esc cierra';
+      }
+    }
+    function renderEpubChapterList() {
+      gotoResults.innerHTML = '';
+      (state.epubChapters || []).forEach((c, i) => {
+        const row = document.createElement('div');
+        row.className = 'gp-hit';
+        const b = document.createElement('b');
+        b.textContent = String(i + 1);
+        const sp = document.createElement('span');
+        sp.textContent = c.title;
+        row.append(b, sp);
+        row.addEventListener('click', () => { epubGoToChapter(i); closeGoto(); });
+        gotoResults.appendChild(row);
+      });
+    }
 
     renderLibrary();
   </script>
