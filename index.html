@@ -176,12 +176,13 @@
     }
     body[data-theme="coffee-parchment"] .pdf-page-wrapper {
       position: relative;
-      background-color: #C8AD7F;
+      background-color: #CDB285;
       background-image:
-        radial-gradient(ellipse at 20% 25%, rgba(255, 245, 224, 0.30) 0%, transparent 55%),
-        radial-gradient(ellipse at 80% 75%, rgba(92, 70, 38, 0.22) 0%, transparent 60%),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.012%200.55'%20numOctaves='3'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.35%20%200%200.22%200%200%200.22%20%200%200%200.12%200%200.10%20%200%200%200%200.20%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.35%200%200%200%200.40%20%200%200.28%200%200%200.27%20%200%200%200.18%200%200.13%20%200%200%200%200.26%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E");
+        radial-gradient(ellipse at 18% 22%, rgba(255, 246, 226, 0.34) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(92, 66, 32, 0.22) 0%, transparent 58%),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='23'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.35%20%200%200%200%200%200.22%20%200%200%200%200%200.08%20%200%200%201.25%200%20-0.38'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.045%200.38'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%20%200%200%200%200%200.19%20%200%200%200%200%200.07%20%200%201.35%200%200%20-0.5'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.75'%20numOctaves='4'%20seed='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.22%20%200%200%200%200%200.14%20%200%200%200%200%200.05%20%201.35%200%200%200%20-0.34'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
     }
     body[data-theme="coffee-parchment"] .pdf-page-wrapper::after {
       content: '';
@@ -191,31 +192,6 @@
       box-shadow: inset 0 0 60px rgba(70, 45, 15, 0.38);
     }
 
-    /* 2c. Papel Crema (marfil de libro) con fibras y grano suaves */
-    body[data-theme="cream-paper"] {
-      --bg-app: #15130f;
-    }
-    body[data-theme="cream-paper"] .pdf-canvas,
-    body[data-theme="cream-paper"] .epub-page-content {
-      filter: sepia(0.22) brightness(0.96) contrast(1.1);
-      mix-blend-mode: multiply;
-    }
-    body[data-theme="cream-paper"] .pdf-page-wrapper {
-      position: relative;
-      background-color: #F4ECD8;
-      background-image:
-        radial-gradient(ellipse at 15% 20%, rgba(255, 252, 240, 0.55) 0%, transparent 55%),
-        radial-gradient(ellipse at 85% 80%, rgba(150, 115, 60, 0.14) 0%, transparent 60%),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='320'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.02%200.5'%20numOctaves='2'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.40%20%200%200.24%200%200%200.30%20%200%200%200.14%200%200.16%20%200%200%200%200.12%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='200'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.45%20%200%200.25%200%200%200.35%20%200%200%200.15%200%200.20%20%200%200%200%200.17%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E");
-    }
-    body[data-theme="cream-paper"] .pdf-page-wrapper::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      box-shadow: inset 0 0 46px rgba(120, 90, 40, 0.24);
-    }
 
     /* 2b. Blanco y Negro (papel blanco, texto negro puro, sin color) */
     body[data-theme="bw"] {
@@ -229,17 +205,6 @@
       background-color: #ffffff;
     }
 
-    /* 3. Gris (#2B2D30) */
-    body[data-theme="gray"] {
-      --bg-app: #18191b;
-    }
-    body[data-theme="gray"] .pdf-canvas,
-    body[data-theme="gray"] .epub-page-content {
-      filter: invert(0.84) hue-rotate(180deg) contrast(0.92) brightness(0.96);
-    }
-    body[data-theme="gray"] .pdf-page-wrapper {
-      background-color: #2B2D30;
-    }
 
     /* 4. Negro (#111111 con texto gris platinado #D8DCE3) */
     body[data-theme="black"] {
@@ -354,13 +319,11 @@
 
     body[data-theme="white"] .highlight-rect,
     body[data-theme="bw"] .highlight-rect,
-    body[data-theme="coffee-parchment"] .highlight-rect,
-    body[data-theme="cream-paper"] .highlight-rect {
+    body[data-theme="coffee-parchment"] .highlight-rect {
       mix-blend-mode: multiply;
       opacity: 0.72 !important;
     }
 
-    body[data-theme="gray"] .highlight-rect,
     body[data-theme="black"] .highlight-rect {
       mix-blend-mode: screen;
       opacity: 0.42 !important;
@@ -442,7 +405,6 @@
       cursor: text;
     }
 
-    body[data-theme="gray"] .free-text-content[data-auto-contrast="true"],
     body[data-theme="black"] .free-text-content[data-auto-contrast="true"] {
       color: #93c5fd !important;
     }
@@ -729,27 +691,18 @@
     #epub-reader *, #epub-reader { user-select: text; -webkit-user-select: text; }
     #epub-reader.on { display: block; }
     body[data-theme="white"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #1b1b1f; }
-    body[data-theme="coffee-parchment"] #epub-reader { --epub-bg: #C8AD7F; --epub-fg: #2a1d0c; }
-    body[data-theme="cream-paper"] #epub-reader { --epub-bg: #F4ECD8; --epub-fg: #2b2a24; }
+    body[data-theme="coffee-parchment"] #epub-reader { --epub-bg: #CDB285; --epub-fg: #2a1d0c; }
     body[data-theme="bw"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #000000; }
-    body[data-theme="gray"] #epub-reader { --epub-bg: #2B2D30; --epub-fg: #D8DCE3; }
     body[data-theme="black"] #epub-reader { --epub-bg: #111111; --epub-fg: #D8DCE3; }
     body[data-theme="coffee-parchment"] #epub-reader {
-      
-      background-color: #C8AD7F;
+      background-color: #CDB285;
       background-image:
-        radial-gradient(ellipse at 20% 25%, rgba(255, 245, 224, 0.30) 0%, transparent 55%),
-        radial-gradient(ellipse at 80% 75%, rgba(92, 70, 38, 0.22) 0%, transparent 60%),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.012%200.55'%20numOctaves='3'%20seed='7'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.35%20%200%200.22%200%200%200.22%20%200%200%200.12%200%200.10%20%200%200%200%200.20%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.35%200%200%200%200.40%20%200%200.28%200%200%200.27%20%200%200%200.18%200%200.13%20%200%200%200%200.26%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E");}
-    body[data-theme="cream-paper"] #epub-reader {
-      
-      background-color: #F4ECD8;
-      background-image:
-        radial-gradient(ellipse at 15% 20%, rgba(255, 252, 240, 0.55) 0%, transparent 55%),
-        radial-gradient(ellipse at 85% 80%, rgba(150, 115, 60, 0.14) 0%, transparent 60%),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='320'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.02%200.5'%20numOctaves='2'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.40%20%200%200.24%200%200%200.30%20%200%200%200.14%200%200.16%20%200%200%200%200.12%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='200'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0.30%200%200%200%200.45%20%200%200.25%200%200%200.35%20%200%200%200.15%200%200.20%20%200%200%200%200.17%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E");}
+        radial-gradient(ellipse at 18% 22%, rgba(255, 246, 226, 0.34) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(92, 66, 32, 0.22) 0%, transparent 58%),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='23'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.35%20%200%200%200%200%200.22%20%200%200%200%200%200.08%20%200%200%201.25%200%20-0.38'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.045%200.38'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%20%200%200%200%200%200.19%20%200%200%200%200%200.07%20%200%201.35%200%200%20-0.5'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.75'%20numOctaves='4'%20seed='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.22%20%200%200%200%200%200.14%20%200%200%200%200%200.05%20%201.35%200%200%200%20-0.34'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+    }
 
     #epub-flow {
       max-width: var(--e-width, 700px);
@@ -862,6 +815,37 @@
     #epub-panel input[type=color] { width: 30px; height: 20px; padding: 0; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; background: none; cursor: pointer; }
     #epub-panel .ep-btn { flex: 0 0 auto; padding: 3px 8px; }
 
+    /* ===== Ventana de subrayados y comentarios (Ctrl+O) ===== */
+    #notes-popup { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.38);
+      align-items: center; justify-content: center; padding: 16px; }
+    #notes-popup.open { display: flex; }
+    #notes-popup .np-card { width: min(calc(540px * var(--ui-zoom)), 100%); max-height: 72vh; display: flex; flex-direction: column;
+      background: rgba(20,22,27,0.985); border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; color: #e5e7eb;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65); font-size: calc(12px * var(--ui-zoom)); overflow: hidden; }
+    #notes-popup .np-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: calc(10.5px * var(--ui-zoom)); letter-spacing: .08em; text-transform: uppercase; color: #7dd3fc; }
+    #notes-popup .np-head button { background: rgba(255,255,255,0.08); border: 0; color: #e5e7eb; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; }
+    #notes-popup .np-tabs { display: flex; gap: 6px; padding: 4px 12px 10px; overflow-x: auto; flex-shrink: 0; scrollbar-width: thin; }
+    #notes-popup .np-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #d4d4d8; font-size: calc(11.5px * var(--ui-zoom)); }
+    #notes-popup .np-tab i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    #notes-popup .np-tab b { font-weight: 500; color: #9ca3af; font-family: 'JetBrains Mono', monospace; }
+    #notes-popup .np-tab:hover { background: rgba(255,255,255,0.12); }
+    #notes-popup .np-tab.on { color: #fff; background: rgba(255,255,255,0.14); border-color: var(--c, #38bdf8); box-shadow: 0 0 0 1px var(--c, #38bdf8) inset; }
+    #notes-popup .np-list { overflow-y: auto; padding: 0 10px 10px; scrollbar-width: thin; }
+    #notes-popup .np-item { display: flex; gap: 10px; padding: 8px 8px; margin-bottom: 4px; border-radius: 8px; cursor: pointer; border-left: 3px solid var(--c, #38bdf8);
+      background: rgba(255,255,255,0.04); }
+    #notes-popup .np-item:hover { background: rgba(255,255,255,0.10); }
+    #notes-popup .np-page { flex: 0 0 auto; min-width: 3.2em; color: var(--c, #7dd3fc); font-family: 'JetBrains Mono', monospace; font-size: calc(10.5px * var(--ui-zoom)); padding-top: 2px; }
+    #notes-popup .np-body { flex: 1; min-width: 0; line-height: 1.4; }
+    #notes-popup .np-quote { color: #d4d4d8; overflow-wrap: anywhere; }
+    #notes-popup .np-note { margin-top: 4px; color: #bae6fd; overflow-wrap: anywhere; }
+    #notes-popup .np-del { flex: 0 0 auto; align-self: flex-start; background: none; border: 0; color: #9ca3af; cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 4px; border-radius: 4px; }
+    #notes-popup .np-del:hover { color: #fca5a5; background: rgba(255,255,255,0.08); }
+    #notes-popup .np-empty { padding: 22px 12px; color: #9ca3af; text-align: center; }
+    #notes-popup .np-foot { padding: 6px 14px 9px; font-size: calc(10px * var(--ui-zoom)); color: #71717a; border-top: 1px solid rgba(255,255,255,0.07); }
+    mark.ehl.flash { outline: 2px solid #38bdf8; outline-offset: 1px; transition: outline-color .4s; }
+
     /* ===== Progreso en miniaturas de la biblioteca ===== */
     .lib-prog-text { font-size: 10px; color: #9ca3af; margin-top: 2px; font-family: monospace; }
     .lib-prog-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.12); margin-top: 3px; overflow: hidden; }
@@ -946,10 +930,8 @@
     <!-- Temas de lectura -->
     <div class="flex flex-col items-center gap-2" title="Temas de lectura (no alteran el PDF exportado)">
       <button data-set-theme="white" class="theme-dot bg-[#FFFFFF]" title="Tema Blanco"></button>
-      <button data-set-theme="coffee-parchment" class="theme-dot bg-[#C8AD7F]" title="Tema Pergamino Café (Textura Papel)"></button>
-      <button data-set-theme="cream-paper" class="theme-dot bg-[#F4ECD8]" title="Tema Papel Crema (Textura Papel)"></button>
+      <button data-set-theme="coffee-parchment" class="theme-dot bg-[#C8AD7F]" title="Tema Pergamino (textura de papel)"></button>
       <button data-set-theme="bw" class="theme-dot" style="background: linear-gradient(90deg, #FFFFFF 50%, #000000 50%);" title="Tema Blanco y Negro"></button>
-      <button data-set-theme="gray" class="theme-dot bg-[#2B2D30]" title="Tema Gris"></button>
       <button data-set-theme="black" class="theme-dot active bg-[#111111]" title="Tema Negro (Texto Platinado)"></button>
     </div>
 
@@ -970,6 +952,15 @@
   <div id="page-pill" title="Clic o Ctrl+G: ir a una página o buscar texto">Sin documento</div>
 
   <div id="progress-marker" aria-hidden="true"></div>
+
+  <div id="notes-popup" role="dialog" aria-label="Subrayados y comentarios">
+    <div class="np-card">
+      <div class="np-head"><span>Subrayados y comentarios</span><button id="np-close" title="Cerrar (Esc)">×</button></div>
+      <div class="np-tabs" id="np-tabs"></div>
+      <div class="np-list" id="np-list"></div>
+      <div class="np-foot">Ctrl+O abre o cierra · ← → cambian de pestaña · clic en un elemento para ir a él</div>
+    </div>
+  </div>
 
   <div id="goto-popup">
     <div class="gp-row">
@@ -4528,7 +4519,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (!state.epubReflow) return;
+      if (!state.epubReflow || notesPopupOpen()) return;
       const t = e.target;
       if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -4668,6 +4659,168 @@
         gotoResults.appendChild(row);
       });
     }
+
+    /* ============================================================================
+       VENTANA DE SUBRAYADOS Y COMENTARIOS (Ctrl+O): una pestaña por color
+       ============================================================================ */
+    const notesPopup = document.getElementById('notes-popup');
+    const npTabsEl = document.getElementById('np-tabs');
+    const npListEl = document.getElementById('np-list');
+    let npTab = null;
+
+    function notesPopupOpen() { return notesPopup.classList.contains('open'); }
+
+    function npSortKey(it) {
+      if (it.anchor && typeof it.anchor.start === 'number') return it.anchor.start;
+      return (it.rects && it.rects[0] && it.rects[0].y) || it.y || 0;
+    }
+
+    function npCollect() {
+      const tabs = [];
+      const hl = state.annotations.highlights, cm = state.annotations.comments;
+      for (const key of Object.keys(HIGHLIGHT_PALETTE)) {
+        const pal = HIGHLIGHT_PALETTE[key];
+        const items = hl.filter(h => h.colorKey === key || (!h.colorKey && h.colorHex === pal.hex));
+        if (items.length) tabs.push({ id: 'h' + key, label: pal.name, color: pal.hex, kind: 'hl', items });
+      }
+      if (cm.length) tabs.push({ id: 'c', label: 'Comentarios', color: '#38bdf8', kind: 'cm', items: cm });
+      tabs.forEach(t => t.items = t.items.slice().sort((a, b) => (a.page - b.page) || (npSortKey(a) - npSortKey(b))));
+      return tabs;
+    }
+
+    function npLabel(it) {
+      return (state.epubReflow ? 'Cap. ' : 'Pág. ') + it.page;
+    }
+
+    function npGo(it) {
+      closeNotes();
+      if (state.epubReflow) {
+        if (it.anchor) {
+          epubScrollToAnchor({ ch: it.anchor.ch, off: it.anchor.start }, true);
+          setTimeout(() => {
+            updateEpubPosition();
+            const m = epubFlow.querySelector('mark[data-id="' + it.id + '"]');
+            if (m) { m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 1400); }
+          }, 500);
+        } else {
+          epubGoToChapter(it.page - 1);
+        }
+      } else {
+        goToPage(it.page, false);
+      }
+    }
+
+    function npRefreshDocument() {
+      if (state.epubReflow) { renderEpubAnnotations(); return; }
+      viewport.querySelectorAll('.annotationLayer').forEach(layer => renderPageAnnotations(Number(layer.dataset.page), layer));
+    }
+
+    function npDelete(kind, id) {
+      if (!confirm(kind === 'hl' ? '¿Eliminar este subrayado?' : '¿Eliminar este comentario?')) return;
+      if (kind === 'hl') state.annotations.highlights = state.annotations.highlights.filter(h => h.id !== id);
+      else state.annotations.comments = state.annotations.comments.filter(c => c.id !== id);
+      saveAnnotationsToStorage();
+      npRefreshDocument();
+      npRender();
+    }
+
+    function npRender() {
+      const tabs = npCollect();
+      npTabsEl.innerHTML = '';
+      npListEl.innerHTML = '';
+      if (!tabs.length) {
+        const e = document.createElement('div');
+        e.className = 'np-empty';
+        e.textContent = 'Aún no hay subrayados ni comentarios en este documento. Selecciona texto y usa las teclas 1 a 5 (colores) o 0 (comentario).';
+        npListEl.appendChild(e);
+        return;
+      }
+      if (!tabs.some(t => t.id === npTab)) npTab = tabs[0].id;
+
+      tabs.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'np-tab' + (t.id === npTab ? ' on' : '');
+        b.style.setProperty('--c', t.color);
+        const dot = document.createElement('i');
+        dot.style.background = t.color;
+        const name = document.createElement('span');
+        name.textContent = t.label;
+        const n = document.createElement('b');
+        n.textContent = t.items.length;
+        b.append(dot, name, n);
+        b.addEventListener('click', () => { npTab = t.id; npRender(); });
+        npTabsEl.appendChild(b);
+      });
+
+      const cur = tabs.find(t => t.id === npTab);
+      cur.items.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'np-item';
+        row.style.setProperty('--c', cur.color);
+        const pg = document.createElement('div');
+        pg.className = 'np-page';
+        pg.textContent = npLabel(it);
+        const body = document.createElement('div');
+        body.className = 'np-body';
+        const q = document.createElement('div');
+        q.className = 'np-quote';
+        const txt = (it.text || '').trim();
+        q.textContent = txt.length > 260 ? txt.slice(0, 260) + '…' : txt;
+        body.appendChild(q);
+        if (cur.kind === 'cm' && it.comment) {
+          const note = document.createElement('div');
+          note.className = 'np-note';
+          note.textContent = it.comment;
+          body.appendChild(note);
+        }
+        const del = document.createElement('button');
+        del.className = 'np-del';
+        del.title = 'Eliminar';
+        del.textContent = '×';
+        del.addEventListener('click', (ev) => { ev.stopPropagation(); npDelete(cur.kind, it.id); });
+        row.append(pg, body, del);
+        row.addEventListener('click', () => npGo(it));
+        npListEl.appendChild(row);
+      });
+    }
+
+    function openNotes() {
+      if (!state.pdfDoc) { showToast('Abre un documento primero'); return; }
+      if (typeof closeGoto === 'function') closeGoto();
+      npRender();
+      notesPopup.classList.add('open');
+    }
+    function closeNotes() { notesPopup.classList.remove('open'); }
+
+    document.getElementById('np-close').addEventListener('click', closeNotes);
+    notesPopup.addEventListener('mousedown', (e) => { if (e.target === notesPopup) closeNotes(); });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        notesPopupOpen() ? closeNotes() : openNotes();
+        return;
+      }
+      if (!notesPopupOpen()) return;
+      if (e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Escape') {
+        closeNotes();
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const tabs = npCollect();
+        if (tabs.length) {
+          const i = tabs.findIndex(t => t.id === npTab);
+          const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          npTab = tabs[next].id;
+          npRender();
+        }
+      } else if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) {
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
 
     renderLibrary();
   </script>
