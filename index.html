@@ -192,6 +192,33 @@
       box-shadow: inset 0 0 60px rgba(70, 45, 15, 0.38);
     }
 
+    /* 2b. Papel blanco apagado (textura de papel, sin tono café) */
+    body[data-theme="paper-white"] {
+      --bg-app: #16161a;
+    }
+    body[data-theme="paper-white"] .pdf-canvas,
+    body[data-theme="paper-white"] .epub-page-content {
+      filter: contrast(1.04);
+      mix-blend-mode: multiply;
+    }
+    body[data-theme="paper-white"] .pdf-page-wrapper {
+      position: relative;
+      background-color: #F2F0EA;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(120, 116, 108, 0.09) 0%, transparent 58%),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='31'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.36%20%200%200%200%200%200.35%20%200%200%200%200%200.32%20%200%200%200.6%200%20-0.22'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.07%200.5'%20numOctaves='3'%20seed='5'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.28%20%200%200%200%200%200.27%20%200%200%200%200%200.24%20%200%200.8%200%200%20-0.30'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20seed='9'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.20%20%200%200%200%200%200.19%20%200%200%200%200%200.17%20%200.85%200%200%200%20-0.25'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+    }
+    body[data-theme="paper-white"] .pdf-page-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 46px rgba(110, 106, 98, 0.13);
+    }
+
 
     /* 2b. Blanco y Negro (papel blanco, texto negro puro, sin color) */
     body[data-theme="bw"] {
@@ -319,7 +346,8 @@
 
     body[data-theme="white"] .highlight-rect,
     body[data-theme="bw"] .highlight-rect,
-    body[data-theme="coffee-parchment"] .highlight-rect {
+    body[data-theme="coffee-parchment"] .highlight-rect,
+    body[data-theme="paper-white"] .highlight-rect {
       mix-blend-mode: multiply;
       opacity: 0.72 !important;
     }
@@ -691,6 +719,16 @@
     #epub-reader *, #epub-reader { user-select: text; -webkit-user-select: text; }
     #epub-reader.on { display: block; }
     body[data-theme="white"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #1b1b1f; }
+    body[data-theme="paper-white"] #epub-reader { --epub-bg: #F2F0EA; --epub-fg: #1c1c1e; }
+    body[data-theme="paper-white"] #epub-reader {
+      background-color: #F2F0EA;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(120, 116, 108, 0.09) 0%, transparent 58%),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='31'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.36%20%200%200%200%200%200.35%20%200%200%200%200%200.32%20%200%200%200.6%200%20-0.22'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.07%200.5'%20numOctaves='3'%20seed='5'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.28%20%200%200%200%200%200.27%20%200%200%200%200%200.24%20%200%200.8%200%200%20-0.30'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20seed='9'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.20%20%200%200%200%200%200.19%20%200%200%200%200%200.17%20%200.85%200%200%200%20-0.25'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+    }
     body[data-theme="coffee-parchment"] #epub-reader { --epub-bg: #CDB285; --epub-fg: #2a1d0c; }
     body[data-theme="bw"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #000000; }
     body[data-theme="black"] #epub-reader { --epub-bg: #111111; --epub-fg: #D8DCE3; }
@@ -844,6 +882,12 @@
     #notes-popup .np-del:hover { color: #fca5a5; background: rgba(255,255,255,0.08); }
     #notes-popup .np-empty { padding: 22px 12px; color: #9ca3af; text-align: center; }
     #notes-popup .np-foot { padding: 6px 14px 9px; font-size: calc(10px * var(--ui-zoom)); color: #71717a; border-top: 1px solid rgba(255,255,255,0.07); }
+    #notes-popup .np-bar { display: flex; gap: 6px; padding: 0 12px 8px; flex-shrink: 0; }
+    #notes-popup .np-btn { background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.5); color: #e0f2fe; border-radius: 8px;
+      padding: 4px 10px; cursor: pointer; font-size: calc(11.5px * var(--ui-zoom)); }
+    #notes-popup .np-btn:hover { background: rgba(56,189,248,0.3); }
+    #notes-popup .np-btn.alt { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18); color: #d4d4d8; }
+    #notes-popup .np-btn.alt:hover { background: rgba(255,255,255,0.13); }
     mark.ehl.flash { outline: 2px solid #38bdf8; outline-offset: 1px; transition: outline-color .4s; }
 
     /* ===== Progreso en miniaturas de la biblioteca ===== */
@@ -931,6 +975,7 @@
     <div class="flex flex-col items-center gap-2" title="Temas de lectura (no alteran el PDF exportado)">
       <button data-set-theme="white" class="theme-dot bg-[#FFFFFF]" title="Tema Blanco"></button>
       <button data-set-theme="coffee-parchment" class="theme-dot bg-[#C8AD7F]" title="Tema Pergamino (textura de papel)"></button>
+      <button data-set-theme="paper-white" class="theme-dot bg-[#F2F0EA]" title="Tema Papel blanco apagado (textura de papel)"></button>
       <button data-set-theme="bw" class="theme-dot" style="background: linear-gradient(90deg, #FFFFFF 50%, #000000 50%);" title="Tema Blanco y Negro"></button>
       <button data-set-theme="black" class="theme-dot active bg-[#111111]" title="Tema Negro (Texto Platinado)"></button>
     </div>
@@ -957,6 +1002,7 @@
     <div class="np-card">
       <div class="np-head"><span>Subrayados y comentarios</span><button id="np-close" title="Cerrar (Esc)">×</button></div>
       <div class="np-tabs" id="np-tabs"></div>
+      <div class="np-bar" id="np-bar"><button class="np-btn" id="np-copy" type="button"></button><button class="np-btn alt" id="np-copy-all" type="button" title="Copiar todos los subrayados y comentarios, separados por color">Copiar todo</button></div>
       <div class="np-list" id="np-list"></div>
       <div class="np-foot">Ctrl+O abre o cierra · ← → cambian de pestaña · clic en un elemento para ir a él</div>
     </div>
@@ -1083,6 +1129,7 @@
       <p id="comment-modal-quote" class="text-xs italic text-zinc-400 bg-white/[0.03] border-l-2 border-sky-400 px-2.5 py-1.5 rounded-r mb-3 line-clamp-3"></p>
       <textarea id="comment-modal-input" rows="3" placeholder="Escribe tu análisis o nota académica..." class="w-full bg-[#101216] border border-white/15 rounded-lg p-2.5 text-sm text-zinc-100 focus:outline-none focus:border-sky-400 resize-none"></textarea>
       <div class="flex justify-end gap-2 mt-3">
+        <button id="comment-remove-hl-btn" class="hidden mr-auto px-3 py-1.5 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10" title="Elimina el subrayado de este texto">Quitar subrayado</button>
         <button id="comment-cancel-btn" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 hover:bg-white/5">Cancelar</button>
         <button id="comment-save-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500 hover:bg-sky-400 text-zinc-950">Guardar nota</button>
       </div>
@@ -1229,6 +1276,7 @@
 
     function saveAnnotationsToStorage() {
       if (!state.pdfDoc) return;
+      undoRecord();
       try {
         localStorage.setItem(getStorageKey(), JSON.stringify(state.annotations));
       } catch (e) {
@@ -1237,6 +1285,12 @@
     }
 
     function loadAnnotationsFromStorage() {
+      const found = loadAnnotationsFromStorageRaw();
+      undoReset();
+      return found;
+    }
+
+    function loadAnnotationsFromStorageRaw() {
       try {
         const raw = localStorage.getItem(getStorageKey());
         if (raw) {
@@ -2018,6 +2072,7 @@
       }
       state.pendingSelection = selData;
       state.editingCommentId = null;
+      setModalHl(null);
       document.getElementById('comment-modal-quote').textContent = `"${selData.text}"`;
       document.getElementById('comment-modal-input').value = '';
       commentModal.classList.remove('hidden');
@@ -2028,6 +2083,7 @@
     function openEditCommentModal(commentObj) {
       state.editingCommentId = commentObj.id;
       state.pendingSelection = null;
+      setModalHl(null);
       document.getElementById('comment-modal-quote').textContent = `"${commentObj.text}"`;
       document.getElementById('comment-modal-input').value = commentObj.comment;
       commentTooltip.style.display = 'none';
@@ -2041,6 +2097,45 @@
       commentModal.classList.remove('flex');
       state.pendingSelection = null;
       state.editingCommentId = null;
+      setModalHl(null);
+    }
+
+    function setModalHl(id) {
+      state.modalHlId = id || null;
+      document.getElementById('comment-remove-hl-btn').classList.toggle('hidden', !id);
+    }
+
+    function refreshHighlightsView(page) {
+      if (state.epubReflow) { renderEpubAnnotations(); return; }
+      const layer = viewport.querySelector(`.annotationLayer[data-page="${page}"]`);
+      if (layer) renderPageAnnotations(page, layer);
+    }
+
+    function deleteHighlightById(id) {
+      const hl = state.annotations.highlights.find(h => h.id === id);
+      if (!hl) return;
+      state.annotations.highlights = state.annotations.highlights.filter(h => h.id !== id);
+      saveAnnotationsToStorage();
+      refreshHighlightsView(hl.page);
+      showToast('Subrayado eliminado (Ctrl+Z para deshacer)');
+    }
+
+    // Clic sobre un subrayado: comentar (o editar el comentario que ya tiene)
+    function openCommentForHighlight(hl) {
+      const existing = state.annotations.comments.find(c => c.hlId === hl.id);
+      if (existing) {
+        openEditCommentModal(existing);
+        setModalHl(hl.id);
+        return;
+      }
+      state.pendingSelection = { page: hl.page, text: hl.text, rects: hl.rects || [], anchor: hl.anchor || null, hlId: hl.id };
+      state.editingCommentId = null;
+      document.getElementById('comment-modal-quote').textContent = `"${hl.text}"`;
+      document.getElementById('comment-modal-input').value = '';
+      commentModal.classList.remove('hidden');
+      commentModal.classList.add('flex');
+      setModalHl(hl.id);
+      setTimeout(() => document.getElementById('comment-modal-input').focus(), 30);
     }
 
     function saveCommentFromModal() {
@@ -2067,7 +2162,8 @@
           x: Number(Math.max(0.02, firstRect.x - 0.012).toFixed(5)),
           y: Number(firstRect.y.toFixed(5)),
           rects: state.pendingSelection.rects,
-          anchor: state.pendingSelection.anchor || null
+          anchor: state.pendingSelection.anchor || null,
+          hlId: state.pendingSelection.hlId || null
         };
         state.annotations.comments.push(newComment);
         saveAnnotationsToStorage();
@@ -2132,6 +2228,28 @@
     const NOTE_X = 0.04;
     const NOTE_ANGLE = -90;
 
+    // Esc: una nota recién creada se descarta; en una existente se restaura el texto anterior
+    function cancelFreeTextEdit(ft, pageNum, layer, content) {
+      if (state.newFreeTextId === ft.id) {
+        state.newFreeTextId = null;
+        state.annotations.freeTexts = state.annotations.freeTexts.filter(i => i.id !== ft.id);
+        state.selectedFreeTextId = null;
+        saveAnnotationsToStorage();
+        renderPageAnnotations(pageNum, layer);
+        showToast('Nota cancelada');
+        return;
+      }
+      const orig = content.dataset.orig;
+      if (orig !== undefined && orig !== ft.text) {
+        ft.text = orig;
+        saveAnnotationsToStorage();
+        renderPageAnnotations(pageNum, layer);
+        showToast('Edición cancelada');
+      } else {
+        content.blur();
+      }
+    }
+
     function insertFreeTextOnCurrentPage() {
       if (state.epubReflow) {
         showToast('Las notas en el margen no están disponibles en EPUB. Usa un comentario (tecla 0).');
@@ -2173,6 +2291,7 @@
 
       state.annotations.freeTexts.push(freeText);
       state.selectedFreeTextId = freeText.id;
+      state.newFreeTextId = freeText.id;
       saveAnnotationsToStorage();
 
       const layer = viewport.querySelector(`.annotationLayer[data-page="${pageNum}"]`);
@@ -2205,10 +2324,19 @@
           div.style.height = `${r.h * 100}%`;
           div.style.backgroundColor = hl.colorHex;
           div.style.opacity = '0.46';
-          div.title = `Subrayado ${hl.colorName} — Doble clic para eliminar`;
+          div.title = `Subrayado ${hl.colorName} — Clic: comentar · Doble clic: eliminar`;
+
+          let hlClickTimer = null;
+          div.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (e.detail > 1) return;
+            clearTimeout(hlClickTimer);
+            hlClickTimer = setTimeout(() => openCommentForHighlight(hl), 260);
+          });
 
           div.addEventListener('dblclick', (e) => {
             e.stopPropagation();
+            clearTimeout(hlClickTimer);
             state.annotations.highlights = state.annotations.highlights.filter(item => item.id !== hl.id);
             saveAnnotationsToStorage();
             renderPageAnnotations(pageNum, layer);
@@ -2313,6 +2441,14 @@
           positionControls();
         });
         content.addEventListener('focus', selectBox);
+        content.addEventListener('focus', () => { content.dataset.orig = ft.text; });
+        content.addEventListener('blur', () => { if (state.newFreeTextId === ft.id) state.newFreeTextId = null; });
+        content.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          e.preventDefault();
+          e.stopPropagation();
+          cancelFreeTextEdit(ft, pageNum, layer, content);
+        });
 
         const startDrag = (e) => {
           e.preventDefault();
@@ -2771,6 +2907,11 @@
     document.getElementById('btn-add-freetext').addEventListener('click', insertFreeTextOnCurrentPage);
 
     document.getElementById('comment-cancel-btn').addEventListener('click', closeCommentModal);
+    document.getElementById('comment-remove-hl-btn').addEventListener('click', () => {
+      const id = state.modalHlId;
+      closeCommentModal();
+      if (id) deleteHighlightById(id);
+    });
     document.getElementById('comment-save-btn').addEventListener('click', saveCommentFromModal);
     document.getElementById('comment-modal-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -3671,7 +3812,24 @@
       return t;
     }
 
+    function searchGo(page) {
+      if (state.epubReflow) epubScrollToMatch(page - 1, searchCache.lastQuery || '');
+      else goToPage(page);
+    }
+
+    function nextSearchHit() {
+      const h = searchCache.hits || [];
+      if (!h.length) return;
+      searchCache.idx = (searchCache.idx + 1) % h.length;
+      searchGo(h[searchCache.idx].page);
+      const rows = gotoResults.querySelectorAll('.gp-hit');
+      if (rows[searchCache.idx]) rows[searchCache.idx].scrollIntoView({ block: 'nearest' });
+      showToast(`Resultado ${searchCache.idx + 1} de ${h.length}${searchCache.done ? '' : '+'}`);
+    }
+
     function addHit(page, text, idx, qLen) {
+      (searchCache.hits = searchCache.hits || []).push({ page });
+      if (searchCache.hits.length === 1) { searchCache.idx = 0; searchGo(page); }
       const row = document.createElement('div');
       row.className = 'gp-hit';
       const b = document.createElement('b');
@@ -3696,6 +3854,9 @@
     async function runSearch(query) {
       const token = ++searchToken;
       searchCache.lastQuery = query;
+      searchCache.hits = [];
+      searchCache.idx = -1;
+      searchCache.done = false;
       const q = normText(query);
       gotoResults.innerHTML = '';
       const status = document.createElement('div');
@@ -3715,6 +3876,7 @@
         }
       }
       if (token !== searchToken) return;
+      searchCache.done = true;
       status.textContent = hits
         ? `${hits}${hits >= 60 ? '+' : ''} página(s) con resultados`
         : 'Sin resultados (si el PDF es escaneado, no tiene texto que buscar)';
@@ -3728,6 +3890,8 @@
         if (n < 1 || n > state.numPages) { showToast(`Escribe un número entre 1 y ${state.numPages}`); return; }
         goToPage(n);
         closeGoto();
+      } else if (searchCache.lastQuery === v && searchCache.done && (searchCache.hits || []).length > 1) {
+        nextSearchHit();
       } else {
         runSearch(v);
       }
@@ -4473,32 +4637,21 @@
       if (e.target.closest && e.target.closest('mark.ecm')) scheduleHideCommentTooltip();
     });
 
-    // Clic sobre un subrayado: aparece "Quitar subrayado"
-    let ehlChip = null;
-    function hideEhlChip() { if (ehlChip) { ehlChip.remove(); ehlChip = null; } }
+    // Clic sobre un subrayado: abre el cuadro de comentario (desde ahí también se puede quitar)
+    function hideEhlChip() {}
+    let ehlClickTimer = null;
     epubFlow.addEventListener('click', (e) => {
-      hideEhlChip();
       const sel = window.getSelection();
       if (sel && !sel.isCollapsed) return;
+      if (e.detail > 1) return;
       const m = e.target.closest && e.target.closest('mark.ehl');
       if (!m) return;
-      ehlChip = document.createElement('div');
-      ehlChip.id = 'ehl-chip';
-      ehlChip.textContent = '🗑 Quitar subrayado';
-      ehlChip.style.left = Math.min(e.clientX, window.innerWidth - 190) + 'px';
-      ehlChip.style.top = (e.clientY + 14) + 'px';
-      ehlChip.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        state.annotations.highlights = state.annotations.highlights.filter(h => h.id !== m.dataset.id);
-        saveAnnotationsToStorage();
-        renderEpubAnnotations();
-        hideEhlChip();
-        showToast('Subrayado eliminado');
-      });
-      document.body.appendChild(ehlChip);
+      const hl = state.annotations.highlights.find(h => h.id === m.dataset.id);
+      if (!hl) return;
+      clearTimeout(ehlClickTimer);
+      ehlClickTimer = setTimeout(() => openCommentForHighlight(hl), 260);
     });
-    document.addEventListener('mousedown', (e) => { if (ehlChip && !ehlChip.contains(e.target)) hideEhlChip(); });
-    epubReader.addEventListener('scroll', hideEhlChip, { passive: true });
+    epubFlow.addEventListener('dblclick', () => clearTimeout(ehlClickTimer));
 
     /* ---------- Teclado y rueda ---------- */
     function epubFlip(dir) {
@@ -4638,11 +4791,11 @@
       const hint = document.getElementById('goto-hint');
       if (state.epubReflow) {
         gotoInput.placeholder = 'N.º de capítulo o texto a buscar…';
-        hint.textContent = 'Número + Enter = ir a ese capítulo · Texto + Enter = buscar · Esc cierra';
+        hint.textContent = 'Número + Enter = ir al capítulo · Texto + Enter = buscar (Enter otra vez = siguiente) · Esc cierra';
         if (!gotoInput.value.trim()) renderEpubChapterList();
       } else {
         gotoInput.placeholder = 'N.º de página o texto a buscar…';
-        hint.textContent = 'Número + Enter = ir a esa página · Texto + Enter = buscar · Esc cierra';
+        hint.textContent = 'Número + Enter = ir a la página · Texto + Enter = buscar (Enter otra vez = siguiente) · Esc cierra';
       }
     }
     function renderEpubChapterList() {
@@ -4728,6 +4881,7 @@
       const tabs = npCollect();
       npTabsEl.innerHTML = '';
       npListEl.innerHTML = '';
+      document.getElementById('np-bar').style.display = tabs.length ? 'flex' : 'none';
       if (!tabs.length) {
         const e = document.createElement('div');
         e.className = 'np-empty';
@@ -4754,6 +4908,7 @@
       });
 
       const cur = tabs.find(t => t.id === npTab);
+      document.getElementById('np-copy').textContent = (cur.kind === 'cm' ? 'Copiar comentarios' : 'Copiar subrayados ' + (cur.label.toLowerCase() === 'comentarios' ? '' : '(' + cur.label.toLowerCase() + ')')) + ' · ' + cur.items.length;
       cur.items.forEach(it => {
         const row = document.createElement('div');
         row.className = 'np-item';
@@ -4821,6 +4976,133 @@
       e.preventDefault();
       e.stopImmediatePropagation();
     }, true);
+
+    /* ============================================================================
+       DESHACER / REHACER (Ctrl+Z, Ctrl+Y o Ctrl+Shift+Z) PARA TODAS LAS ANOTACIONES
+       ============================================================================ */
+    var undoStack = [], redoStack = [], undoLast = null, undoLastTime = 0, undoApplying = false;
+
+    function undoReset() {
+      undoStack = [];
+      redoStack = [];
+      undoLast = JSON.stringify(state.annotations);
+      undoLastTime = 0;
+    }
+
+    function undoRecord() {
+      if (undoApplying) return;
+      const json = JSON.stringify(state.annotations);
+      if (undoLast === null) { undoLast = json; return; }
+      if (json === undoLast) return;
+      const now = Date.now();
+      // Cambios seguidos (por ejemplo, al teclear una nota) cuentan como un solo paso
+      if (now - undoLastTime > 350) {
+        undoStack.push(undoLast);
+        if (undoStack.length > 200) undoStack.shift();
+      }
+      undoLast = json;
+      undoLastTime = now;
+      redoStack = [];
+    }
+
+    function undoApply(direction) {
+      const src = direction < 0 ? undoStack : redoStack;
+      const dst = direction < 0 ? redoStack : undoStack;
+      if (!src.length) { showToast(direction < 0 ? 'No hay nada que deshacer' : 'No hay nada que rehacer'); return; }
+      dst.push(undoLast);
+      const json = src.pop();
+      undoLast = json;
+      undoLastTime = 0;
+      undoApplying = true;
+      try {
+        state.annotations = JSON.parse(json);
+        saveAnnotationsToStorage();
+      } finally {
+        undoApplying = false;
+      }
+      state.selectedFreeTextId = null;
+      state.newFreeTextId = null;
+      commentTooltip.style.display = 'none';
+      if (state.epubReflow) renderEpubAnnotations();
+      else viewport.querySelectorAll('.annotationLayer').forEach(layer => renderPageAnnotations(Number(layer.dataset.page), layer));
+      if (typeof notesPopupOpen === 'function' && notesPopupOpen()) npRender();
+      showToast(direction < 0 ? 'Acción deshecha' : 'Acción rehecha');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = (e.key || '').toLowerCase();
+      const t = e.target || {};
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable;
+      const modalOpen = !commentModal.classList.contains('hidden');
+
+      if (k === 'z' || k === 'y') {
+        if (typing || modalOpen || !state.pdfDoc) return;      // dentro de un cuadro de texto, Ctrl+Z deshace el texto
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        undoApply((k === 'y' || e.shiftKey) ? 1 : -1);
+        return;
+      }
+      if (k === 'f' && !e.shiftKey) {
+        if (modalOpen || !state.pdfDoc) return;                 // sin documento, se usa la búsqueda del navegador
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (notesPopupOpen()) closeNotes();
+        openGoto();
+        gotoInput.select();
+      }
+    }, true);
+
+    /* ============================================================================
+       COPIAR SUBRAYADOS / COMENTARIOS DESDE LA VENTANA Ctrl+O
+       ============================================================================ */
+    async function copyTextToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (__) { return false; }
+      }
+    }
+
+    function npRef(it) {
+      return (state.epubReflow ? 'cap. ' : 'p. ') + it.page;
+    }
+
+    function npFormatTab(t) {
+      if (t.kind === 'hl') {
+        return t.items.map(it => `• ${(it.text || '').trim()} (${npRef(it)})`).join('\n');
+      }
+      return t.items.map(it => `• "${(it.text || '').trim()}" (${npRef(it)})\n  → ${(it.comment || '').trim()}`).join('\n');
+    }
+
+    async function npCopy(all) {
+      const tabs = npCollect();
+      if (!tabs.length) { showToast('No hay nada que copiar'); return; }
+      let text, n;
+      if (all) {
+        text = tabs.map(t => `# ${t.label}\n${npFormatTab(t)}`).join('\n\n');
+        n = tabs.reduce((a, t) => a + t.items.length, 0);
+      } else {
+        const t = tabs.find(x => x.id === npTab) || tabs[0];
+        text = npFormatTab(t);
+        n = t.items.length;
+      }
+      const ok = await copyTextToClipboard(text);
+      showToast(ok ? `${n} ${n === 1 ? 'elemento copiado' : 'elementos copiados'} al portapapeles` : 'No se pudo copiar al portapapeles');
+    }
+
+    document.getElementById('np-copy').addEventListener('click', () => npCopy(false));
+    document.getElementById('np-copy-all').addEventListener('click', () => npCopy(true));
 
     renderLibrary();
   </script>
