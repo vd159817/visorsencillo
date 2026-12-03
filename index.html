@@ -857,7 +857,7 @@
     #notes-popup { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.38);
       align-items: center; justify-content: center; padding: 16px; }
     #notes-popup.open { display: flex; }
-    #notes-popup .np-card { width: min(calc(540px * var(--ui-zoom)), 100%); max-height: 72vh; display: flex; flex-direction: column;
+    #notes-popup .np-card { width: min(calc(540px * var(--ui-zoom)), 100%); max-height: 86vh; display: flex; flex-direction: column;
       background: rgba(20,22,27,0.985); border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; color: #e5e7eb;
       box-shadow: 0 18px 50px rgba(0,0,0,0.65); font-size: calc(12px * var(--ui-zoom)); overflow: hidden; }
     #notes-popup .np-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px;
@@ -870,7 +870,7 @@
     #notes-popup .np-tab b { font-weight: 500; color: #9ca3af; font-family: 'JetBrains Mono', monospace; }
     #notes-popup .np-tab:hover { background: rgba(255,255,255,0.12); }
     #notes-popup .np-tab.on { color: #fff; background: rgba(255,255,255,0.14); border-color: var(--c, #38bdf8); box-shadow: 0 0 0 1px var(--c, #38bdf8) inset; }
-    #notes-popup .np-list { overflow-y: auto; padding: 0 10px 10px; scrollbar-width: thin; }
+    #notes-popup .np-list { min-height: 0; overflow-y: auto; padding: 0 10px 10px; scrollbar-width: thin; }
     #notes-popup .np-item { display: flex; gap: 10px; padding: 8px 8px; margin-bottom: 4px; border-radius: 8px; cursor: pointer; border-left: 3px solid var(--c, #38bdf8);
       background: rgba(255,255,255,0.04); }
     #notes-popup .np-item:hover { background: rgba(255,255,255,0.10); }
@@ -975,6 +975,17 @@
       backdrop-filter: blur(6px); opacity: .92; transition: background .15s, color .15s, transform .15s; z-index: 3; }
     .lib-export:hover { background: #0ea5e9; color: #09090b; transform: scale(1.12); }
     .lib-export:active { transform: scale(.95); }
+    .lib-export.lib-notes { right: 41px; }
+    .lib-export.lib-notes.has-note { color: #7dd3fc; box-shadow: 0 0 0 1.5px #38bdf8 inset; }
+    .lib-export.lib-notes.has-note:hover { color: #09090b; }
+    .lib-note-preview { margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: #7dd3fc; opacity: .85; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    #notes-popup .np-doc { padding: 0 14px 6px; color: #f4f4f5; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; }
+    #notes-popup .np-general { padding: 0 12px 10px; flex-shrink: 0; }
+    #notes-popup .np-general label { display: block; margin-bottom: 4px; color: #9ca3af; font-size: calc(10.5px * var(--ui-zoom)); }
+    #notes-popup .np-general textarea { display: block; width: 100%; resize: vertical; min-height: 3.6em; max-height: 22vh; background: #101216; color: #f3f4f6;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 7px 10px; font: inherit; line-height: 1.4; outline: none; }
+    #notes-popup .np-general textarea:focus { border-color: #38bdf8; }
     .lib-empty { grid-column: 1 / -1; text-align: center; padding: 40px 8px; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1087,6 +1098,11 @@
   <div id="notes-popup" role="dialog" aria-label="Subrayados y comentarios">
     <div class="np-card">
       <div class="np-head"><span>Subrayados y comentarios</span><button id="np-close" title="Cerrar (Esc)">×</button></div>
+      <div class="np-doc" id="np-doc"></div>
+      <div class="np-general">
+        <label for="np-note">Comentario general (¿de qué trata este documento?) · se guarda solo</label>
+        <textarea id="np-note" rows="3" placeholder="Tema, tesis principal, para qué te sirve…"></textarea>
+      </div>
       <div class="np-tabs" id="np-tabs"></div>
       <div class="np-bar" id="np-bar"><button class="np-btn" id="np-copy" type="button"></button><button class="np-btn alt" id="np-copy-all" type="button" title="Copiar todos los subrayados y comentarios, separados por color">Copiar todo</button></div>
       <div class="np-list" id="np-list"></div>
@@ -2864,6 +2880,7 @@
       if (!state.pdfDoc) return showToast('Carga un documento primero');
       const payload = {
         documento: state.fileName,
+        comentario_general: getBookNote(state.docFingerprint || state.fileName) || null,
         fecha_exportacion: new Date().toISOString(),
         total_anotaciones:
           state.annotations.highlights.length +
@@ -2886,6 +2903,7 @@
       const lines = [
         `DOCUMENTO: ${state.fileName}`,
         `TOTAL DE ANOTACIONES: ${records.length}`,
+        `COMENTARIO GENERAL: ${getBookNote(state.docFingerprint || state.fileName) || '(sin comentario)'}`,
         `====================================================================`,
         ''
       ];
@@ -3026,6 +3044,11 @@
             freeTexts: restored.freeTexts || []
           };
           saveAnnotationsToStorage();
+          const fp = state.docFingerprint || state.fileName;
+          if (state.pdfDoc && data.comentario_general && !getBookNote(fp)) {
+            localStorage.setItem('visor_book_note_' + fp, data.comentario_general);
+            syncNoteToLibrary(state.libraryId, fp);
+          }
           if (state.pdfDoc) buildPagePlaceholders();
           showToast('Respaldo restaurado correctamente');
         } else {
@@ -3140,7 +3163,10 @@
         const isEpub = state.docType === 'epub';
         const thumb = isEpub ? makeEpubThumb(file.name) : await makePdfThumb();
         const prevMeta = await libRead('meta', s => s.get(libIdFor(file.name, file.size))).catch(() => null);
+        const fp = state.docFingerprint;
         await libSave({
+          fp,
+          note: getBookNote(fp) || undefined,
           id: libIdFor(file.name, file.size),
           name: file.name,
           type: isEpub ? 'epub' : 'pdf',
@@ -3347,6 +3373,16 @@
       exp.draggable = false;
       thumb.appendChild(exp);
 
+      const nts = document.createElement('button');
+      nts.className = 'lib-export lib-notes' + (it.note ? ' has-note' : '');
+      nts.title = 'Subrayados y comentarios';
+      nts.setAttribute('aria-label', 'Subrayados y comentarios de ' + it.name);
+      nts.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/></svg>';
+      nts.addEventListener('click', (ev) => { ev.stopPropagation(); openNotesFromLibrary(it.id); });
+      nts.addEventListener('dblclick', (ev) => ev.stopPropagation());
+      nts.draggable = false;
+      thumb.appendChild(nts);
+
       const badge = document.createElement('span');
       badge.className = 'lib-badge';
       badge.textContent = it.type === 'epub' ? 'EPUB' : 'PDF';
@@ -3373,6 +3409,13 @@
       mv.addEventListener('click', (ev) => { ev.stopPropagation(); showMoveMenu(mv, it.id, it.folderId || null); });
 
       card.append(thumb, badge, name);
+      if (it.note) {
+        const np = document.createElement('div');
+        np.className = 'lib-note-preview';
+        np.textContent = it.note;
+        card.appendChild(np);
+        card.title = it.name + '\n\n' + it.note;
+      }
       const epubPct = (it.type === 'epub' && typeof it.lastFrac === 'number') ? Math.round(it.lastFrac * 100) : null;
       if (epubPct !== null || (it.lastPage && it.numPages)) {
         const pt = document.createElement('div');
@@ -3488,7 +3531,7 @@
           t.textContent = 'Resultados';
           head.appendChild(t);
           const fMatch = folders.filter(f => normText(f.name).includes(q));
-          const dMatch = items.filter(it => normText(it.name).includes(q));
+          const dMatch = items.filter(it => normText(it.name + ' ' + (it.note || '')).includes(q));
           countEl.textContent = plural(fMatch.length + dMatch.length, ' resultado', ' resultados');
           fMatch.forEach(f => add(makeFolderCard(f, items.filter(it => it.folderId === f.id))));
           dMatch.forEach(it => add(makeDocCard(it)));
@@ -5018,6 +5061,40 @@
     const npTabsEl = document.getElementById('np-tabs');
     const npListEl = document.getElementById('np-list');
     let npTab = null;
+    const npNoteEl = document.getElementById('np-note');
+    let npCtx = null;          // { fp, libId, name, isEpub, annotations, live }
+    let npNoteTimer = null;
+
+    function getBookNote(fp) {
+      try { return localStorage.getItem('visor_book_note_' + fp) || ''; } catch (_) { return ''; }
+    }
+
+    // Copia el comentario general a la ficha de la biblioteca (vista previa y búsqueda)
+    async function syncNoteToLibrary(libId, fp) {
+      if (!libId) return;
+      try {
+        const meta = await libRead('meta', s => s.get(libId));
+        if (!meta) return;
+        meta.note = getBookNote(fp).trim() || undefined;
+        meta.fp = fp;
+        await libSave(meta, null);
+      } catch (e) { console.warn(e); }
+    }
+
+    function storeBookNote() {
+      if (!npCtx) return;
+      try {
+        if (npNoteEl.value.trim()) localStorage.setItem('visor_book_note_' + npCtx.fp, npNoteEl.value);
+        else localStorage.removeItem('visor_book_note_' + npCtx.fp);
+      } catch (_) { showToast('No se pudo guardar el comentario general'); }
+    }
+
+    npNoteEl.addEventListener('input', () => {
+      storeBookNote();
+      clearTimeout(npNoteTimer);
+      const { libId, fp } = npCtx;
+      npNoteTimer = setTimeout(() => syncNoteToLibrary(libId, fp), 400);
+    });
 
     function notesPopupOpen() { return notesPopup.classList.contains('open'); }
 
@@ -5028,7 +5105,8 @@
 
     function npCollect() {
       const tabs = [];
-      const hl = state.annotations.highlights, cm = state.annotations.comments;
+      const ann = npCtx ? npCtx.annotations : state.annotations;
+      const hl = ann.highlights, cm = ann.comments;
       for (const key of Object.keys(HIGHLIGHT_PALETTE)) {
         const pal = HIGHLIGHT_PALETTE[key];
         const items = hl.filter(h => h.colorKey === key || (!h.colorKey && h.colorHex === pal.hex));
@@ -5040,11 +5118,18 @@
     }
 
     function npLabel(it) {
-      return (state.epubReflow ? 'Cap. ' : 'Pág. ') + it.page;
+      return (npCtx.isEpub ? 'Cap. ' : 'Pág. ') + it.page;
     }
 
-    function npGo(it) {
+    async function npGo(it) {
+      const ctx = npCtx;
       closeNotes();
+      if (!ctx.live) {
+        // Se abrió desde la biblioteca: primero abrir el libro y esperar a que restaure su posición
+        await openFromLibrary(ctx.libId);
+        if (!state.pdfDoc) return;
+        for (let i = 0; i < 100 && !state.readingReady; i++) await new Promise(r => setTimeout(r, 50));
+      }
       if (state.epubReflow) {
         if (it.anchor) {
           epubScrollToAnchor({ ch: it.anchor.ch, off: it.anchor.start }, true);
@@ -5068,10 +5153,15 @@
 
     function npDelete(kind, id) {
       if (!confirm(kind === 'hl' ? '¿Eliminar este subrayado?' : '¿Eliminar este comentario?')) return;
-      if (kind === 'hl') state.annotations.highlights = state.annotations.highlights.filter(h => h.id !== id);
-      else state.annotations.comments = state.annotations.comments.filter(c => c.id !== id);
-      saveAnnotationsToStorage();
-      npRefreshDocument();
+      const ann = npCtx.live ? state.annotations : npCtx.annotations;
+      if (kind === 'hl') ann.highlights = ann.highlights.filter(h => h.id !== id);
+      else ann.comments = ann.comments.filter(c => c.id !== id);
+      if (npCtx.live) {
+        saveAnnotationsToStorage();
+        npRefreshDocument();
+      } else {
+        try { localStorage.setItem('immersive_pdf_annotations_' + npCtx.fp, JSON.stringify(ann)); } catch (_) {}
+      }
       npRender();
     }
 
@@ -5083,7 +5173,7 @@
       if (!tabs.length) {
         const e = document.createElement('div');
         e.className = 'np-empty';
-        e.textContent = 'Aún no hay subrayados ni comentarios en este documento. Selecciona texto y usa las teclas 1 a 5 (colores) o 0 (comentario).';
+        e.textContent = 'Aún no hay subrayados ni comentarios en este documento. Al leerlo, selecciona texto y usa las teclas 1 a 5 (colores) o 0 (comentario).';
         npListEl.appendChild(e);
         return;
       }
@@ -5138,13 +5228,72 @@
       });
     }
 
-    function openNotes() {
-      if (!state.pdfDoc) { showToast('Abre un documento primero'); return; }
-      if (typeof closeGoto === 'function') closeGoto();
+    function showNotes(ctx) {
+      npCtx = ctx;
+      npTab = null;
+      document.getElementById('np-doc').textContent = ctx.name.replace(/\.(pdf|epub)$/i, '');
+      npNoteEl.value = getBookNote(ctx.fp);
       npRender();
       notesPopup.classList.add('open');
     }
-    function closeNotes() { notesPopup.classList.remove('open'); }
+
+    function openNotes() {
+      if (!state.pdfDoc) { showToast('Abre un documento primero'); return; }
+      if (typeof closeGoto === 'function') closeGoto();
+      showNotes({
+        fp: state.docFingerprint || state.fileName,
+        libId: state.libraryId,
+        name: state.fileName,
+        isEpub: !!state.epubReflow,
+        live: true,
+        get annotations() { return state.annotations; }
+      });
+    }
+
+    async function openNotesFromLibrary(id) {
+      try {
+        const meta = await libRead('meta', s => s.get(id));
+        if (!meta) return;
+        const isEpub = meta.type === 'epub';
+        let fp = meta.fp;
+        if (!fp) {               // libros guardados antes de este cambio: calcular su identificador
+          const data = await libRead('files', s => s.get(id));
+          if (!data) { showToast('No se encontró el archivo guardado'); return; }
+          if (isEpub) {
+            fp = `epubr_${meta.name}_${(await parseEpubChapters(data.slice(0))).length}`;
+          } else {
+            const doc = await pdfjsLib.getDocument({ data: data.slice(0) }).promise;
+            fp = (doc.fingerprints && doc.fingerprints[0]) || meta.name;
+            doc.destroy();
+          }
+          meta.fp = fp;
+          await libSave(meta, null);
+        }
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem('immersive_pdf_annotations_' + fp) || '{}') || {}; } catch (_) {}
+        showNotes({
+          fp, libId: id, name: meta.name, isEpub, live: false,
+          annotations: {
+            highlights: saved.highlights || [],
+            comments: saved.comments || [],
+            freeTexts: saved.freeTexts || []
+          }
+        });
+      } catch (e) {
+        console.error(e);
+        showToast('No se pudieron abrir las notas');
+      }
+    }
+
+    async function closeNotes() {
+      if (!notesPopupOpen()) return;
+      notesPopup.classList.remove('open');
+      npNoteEl.blur();
+      clearTimeout(npNoteTimer);
+      const { libId, fp, live } = npCtx;
+      await syncNoteToLibrary(libId, fp);
+      if (!live && !state.pdfDoc) renderLibrary();
+    }
 
     document.getElementById('np-close').addEventListener('click', closeNotes);
     notesPopup.addEventListener('mousedown', (e) => { if (e.target === notesPopup) closeNotes(); });
@@ -5158,6 +5307,7 @@
       }
       if (!notesPopupOpen()) return;
       if (e.ctrlKey || e.metaKey) return;
+      if (e.target === npNoteEl && e.key !== 'Escape') return;
       if (e.key === 'Escape') {
         closeNotes();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -5273,7 +5423,7 @@
     }
 
     function npRef(it) {
-      return (state.epubReflow ? 'cap. ' : 'p. ') + it.page;
+      return (npCtx.isEpub ? 'cap. ' : 'p. ') + it.page;
     }
 
     function npFormatTab(t) {
@@ -5288,7 +5438,8 @@
       if (!tabs.length) { showToast('No hay nada que copiar'); return; }
       let text, n;
       if (all) {
-        text = tabs.map(t => `# ${t.label}\n${npFormatTab(t)}`).join('\n\n');
+        const general = npNoteEl.value.trim();
+        text = (general ? `# Comentario general\n${general}\n\n` : '') + tabs.map(t => `# ${t.label}\n${npFormatTab(t)}`).join('\n\n');
         n = tabs.reduce((a, t) => a + t.items.length, 0);
       } else {
         const t = tabs.find(x => x.id === npTab) || tabs[0];
