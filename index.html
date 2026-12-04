@@ -178,8 +178,6 @@
       position: relative;
       background-color: #CDB285;
       background-image:
-        radial-gradient(ellipse at 18% 22%, rgba(255, 246, 226, 0.34) 0%, transparent 52%),
-        radial-gradient(ellipse at 82% 78%, rgba(92, 66, 32, 0.22) 0%, transparent 58%),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='23'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.35%20%200%200%200%200%200.22%20%200%200%200%200%200.08%20%200%200%201.25%200%20-0.38'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.045%200.38'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%20%200%200%200%200%200.19%20%200%200%200%200%200.07%20%200%201.35%200%200%20-0.5'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.75'%20numOctaves='4'%20seed='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.22%20%200%200%200%200%200.14%20%200%200%200%200%200.05%20%201.35%200%200%200%20-0.34'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
@@ -205,8 +203,6 @@
       position: relative;
       background-color: #F2F0EA;
       background-image:
-        radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
-        radial-gradient(ellipse at 82% 78%, rgba(120, 116, 108, 0.09) 0%, transparent 58%),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='31'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.36%20%200%200%200%200%200.35%20%200%200%200%200%200.32%20%200%200%200.6%200%20-0.22'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.07%200.5'%20numOctaves='3'%20seed='5'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.28%20%200%200%200%200%200.27%20%200%200%200%200%200.24%20%200%200.8%200%200%20-0.30'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20seed='9'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.20%20%200%200%200%200%200.19%20%200%200%200%200%200.17%20%200.85%200%200%200%20-0.25'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
@@ -217,6 +213,31 @@
       inset: 0;
       pointer-events: none;
       box-shadow: inset 0 0 46px rgba(110, 106, 98, 0.13);
+    }
+
+    /* 2c. Papel reciclado (gris crema con fibras y motas, textura uniforme) */
+    body[data-theme="recycled"] {
+      --bg-app: #15171a;
+    }
+    body[data-theme="recycled"] .pdf-canvas,
+    body[data-theme="recycled"] .epub-page-content {
+      filter: contrast(1.06) brightness(0.97);
+      mix-blend-mode: multiply;
+    }
+    body[data-theme="recycled"] .pdf-page-wrapper {
+      position: relative;
+      background-color: #D9D7CA;
+      background-image:
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='c'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20seed='8'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.25%20%200%200%200%200%200.24%20%200%200%200%200%200.20%20%200%200%206%200%20-4.1'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23c%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='a'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.18%200.04'%20numOctaves='4'%20seed='41'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.42%20%200%200%200%200%200.40%20%200%200%200%200%200.34%20%201.0%200%200%200%20-0.50'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23a%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='256'%20height='256'%3E%3Cfilter%20id='d'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.85'%20numOctaves='4'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%20%200%200%200%200%200.29%20%200%200%200%200%200.25%20%200.7%200%200%200%20-0.20'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23d%29'/%3E%3C/svg%3E");
+    }
+    body[data-theme="recycled"] .pdf-page-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 40px rgba(90, 88, 78, 0.12);
     }
 
 
@@ -347,7 +368,8 @@
     body[data-theme="white"] .highlight-rect,
     body[data-theme="bw"] .highlight-rect,
     body[data-theme="coffee-parchment"] .highlight-rect,
-    body[data-theme="paper-white"] .highlight-rect {
+    body[data-theme="paper-white"] .highlight-rect,
+    body[data-theme="recycled"] .highlight-rect {
       mix-blend-mode: multiply;
       opacity: 0.72 !important;
     }
@@ -723,11 +745,17 @@
     body[data-theme="paper-white"] #epub-reader {
       background-color: #F2F0EA;
       background-image:
-        radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
-        radial-gradient(ellipse at 82% 78%, rgba(120, 116, 108, 0.09) 0%, transparent 58%),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='31'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.36%20%200%200%200%200%200.35%20%200%200%200%200%200.32%20%200%200%200.6%200%20-0.22'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.07%200.5'%20numOctaves='3'%20seed='5'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.28%20%200%200%200%200%200.27%20%200%200%200%200%200.24%20%200%200.8%200%200%20-0.30'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='4'%20seed='9'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.20%20%200%200%200%200%200.19%20%200%200%200%200%200.17%20%200.85%200%200%200%20-0.25'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+    }
+    body[data-theme="recycled"] #epub-reader { --epub-bg: #D9D7CA; --epub-fg: #1a1a1a; }
+    body[data-theme="recycled"] #epub-reader {
+      background-color: #D9D7CA;
+      background-image:
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='c'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20seed='8'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.25%20%200%200%200%200%200.24%20%200%200%200%200%200.20%20%200%200%206%200%20-4.1'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23c%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='a'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.18%200.04'%20numOctaves='4'%20seed='41'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.42%20%200%200%200%200%200.40%20%200%200%200%200%200.34%20%201.0%200%200%200%20-0.50'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23a%29'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='256'%20height='256'%3E%3Cfilter%20id='d'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.85'%20numOctaves='4'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%20%200%200%200%200%200.29%20%200%200%200%200%200.25%20%200.7%200%200%200%20-0.20'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23d%29'/%3E%3C/svg%3E");
     }
     body[data-theme="coffee-parchment"] #epub-reader { --epub-bg: #CDB285; --epub-fg: #2a1d0c; }
     body[data-theme="bw"] #epub-reader { --epub-bg: #ffffff; --epub-fg: #000000; }
@@ -735,8 +763,6 @@
     body[data-theme="coffee-parchment"] #epub-reader {
       background-color: #CDB285;
       background-image:
-        radial-gradient(ellipse at 18% 22%, rgba(255, 246, 226, 0.34) 0%, transparent 52%),
-        radial-gradient(ellipse at 82% 78%, rgba(92, 66, 32, 0.22) 0%, transparent 58%),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='520'%20height='520'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011'%20numOctaves='3'%20seed='23'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.35%20%200%200%200%200%200.22%20%200%200%200%200%200.08%20%200%200%201.25%200%20-0.38'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.045%200.38'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%20%200%200%200%200%200.19%20%200%200%200%200%200.07%20%200%201.35%200%200%20-0.5'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.75'%20numOctaves='4'%20seed='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.22%20%200%200%200%200%200.14%20%200%200%200%200%200.05%20%201.35%200%200%200%20-0.34'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
@@ -1046,23 +1072,6 @@
 
     <div class="hud-sep"></div>
 
-    <!-- Paleta rápida de subrayado (1-5), Comentario (0) y Texto libre (9) -->
-    <div class="hidden sm:flex flex-col items-center gap-2" title="Selecciona texto y pulsa 1-5 para subrayar, 0 para comentar, 9 para nota en el margen">
-      <button data-hl="1" class="w-4 h-4 rounded-full bg-[#FFEA00] hover:scale-125 transition" title="Subrayar Amarillo (Tecla 1)"></button>
-      <button data-hl="2" class="w-4 h-4 rounded-full bg-[#00B0FF] hover:scale-125 transition" title="Subrayar Azul (Tecla 2)"></button>
-      <button data-hl="3" class="w-4 h-4 rounded-full bg-[#FF3D00] hover:scale-125 transition" title="Subrayar Rojo (Tecla 3)"></button>
-      <button data-hl="4" class="w-4 h-4 rounded-full bg-[#9E9E9E] hover:scale-125 transition" title="Subrayar Gris (Tecla 4)"></button>
-      <button data-hl="5" class="w-4 h-4 rounded-full bg-[#00E676] hover:scale-125 transition" title="Subrayar Verde (Tecla 5)"></button>
-      <button id="btn-add-comment" class="hud-btn p-2" title="Agregar comentario a selección (Tecla 0)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      </button>
-      <button id="btn-add-freetext" class="hud-btn p-2" title="Insertar nota vertical en el margen (Tecla 9)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-      </button>
-    </div>
-
-    <div class="hud-sep hidden sm:block"></div>
-
     <!-- Tamaño de la interfaz (barra, comentarios, selector de página) -->
     <button id="btn-ui-size" class="hud-btn font-mono text-[11px] px-1.5 py-1" title="Tamaño de la interfaz: Normal / Grande / Extra grande">Aa</button>
 
@@ -1073,7 +1082,7 @@
       <button data-set-theme="white" class="theme-dot bg-[#FFFFFF]" title="Tema Blanco"></button>
       <button data-set-theme="coffee-parchment" class="theme-dot bg-[#C8AD7F]" title="Tema Pergamino (textura de papel)"></button>
       <button data-set-theme="paper-white" class="theme-dot bg-[#F2F0EA]" title="Tema Papel blanco apagado (textura de papel)"></button>
-      <button data-set-theme="bw" class="theme-dot" style="background: linear-gradient(90deg, #FFFFFF 50%, #000000 50%);" title="Tema Blanco y Negro"></button>
+      <button data-set-theme="recycled" class="theme-dot bg-[#D9D7CA]" title="Tema Papel reciclado (textura de papel)"></button>
       <button data-set-theme="black" class="theme-dot active bg-[#111111]" title="Tema Negro (Texto Platinado)"></button>
     </div>
 
@@ -1307,7 +1316,7 @@
       currentPage: 1,
       layoutMode: 'horizontal', // 'horizontal' | 'spread' | 'vertical'
       cropMargins: false,
-      theme: 'black',           // 'white' | 'coffee-parchment' | 'bw' | 'gray' | 'black'
+      theme: 'black',           // 'white' | 'coffee-parchment' | 'paper-white' | 'recycled' | 'bw' | 'gray' | 'black'
       scale: 1.0,
       fitScale: 1.0,
       minScale: 0.5,
@@ -2994,11 +3003,7 @@
       });
     });
 
-    document.querySelectorAll('[data-hl]').forEach(btn => {
-      btn.addEventListener('click', () => applyHighlight(btn.dataset.hl));
-    });
-    document.getElementById('btn-add-comment').addEventListener('click', openCommentModalForSelection);
-    document.getElementById('btn-add-freetext').addEventListener('click', insertFreeTextOnCurrentPage);
+
 
     document.getElementById('comment-cancel-btn').addEventListener('click', closeCommentModal);
     document.getElementById('comment-remove-hl-btn').addEventListener('click', () => {
