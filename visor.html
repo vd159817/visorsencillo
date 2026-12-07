@@ -3071,8 +3071,92 @@
     /* ============================================================================
        CONTROLES DE INTERFAZ Y EVENTOS
        ============================================================================ */
+    /* ===== Conservar el lugar de lectura al cambiar la vista (PDF) =====
+       Se recuerda la página y el punto que estás viendo. Mientras no te desplaces,
+       se reutiliza el mismo ancla: al volver al ajuste anterior regresas al mismo sitio. */
+    let pdfPlace = null;
+
+    function samePlace(a, el) {
+      return a && a.doc === state.pdfDoc && Math.abs(el.scrollLeft - a.left) < 3 && Math.abs(el.scrollTop - a.top) < 3;
+    }
+
+    function capturePdfPlace() {
+      const v = viewport.getBoundingClientRect();
+      const cx = v.left + v.width / 2, cy = v.top + v.height / 2;
+      let best = null, min = Infinity;
+      viewport.querySelectorAll('.pdf-page-wrapper').forEach(w => {
+        const r = w.getBoundingClientRect();
+        const d = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom));
+        if (d < min) { min = d; best = w; }
+      });
+      if (!best) return null;
+      const r = best.getBoundingClientRect();
+      const clamp = (n) => Math.min(1, Math.max(0, n));
+      return {
+        doc: state.pdfDoc,
+        page: Number(best.dataset.page),
+        fx: clamp((cx - r.left) / r.width),
+        fy: clamp((cy - r.top) / r.height),
+        fullX: r.width <= v.width + 2,   // la página cabía a lo ancho
+        fullY: r.height <= v.height + 2, // la página cabía a lo alto
+        left: viewport.scrollLeft,
+        top: viewport.scrollTop
+      };
+    }
+
+    function restorePdfPlace(a) {
+      if (!a) return;
+      const q = (n) => viewport.querySelector(`.pdf-page-wrapper[data-page="${n}"]`);
+      const el = q(a.page);
+      if (!el) return;
+      const v = viewport.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      let dx = r.left + a.fx * r.width - (v.left + v.width / 2);
+      let dy = r.top + a.fy * r.height - (v.top + v.height / 2);
+      if (a.fullX && r.width <= v.width) {
+        let l = r.left, rt = r.right;
+        if (state.layoutMode === 'spread') { // centrar el pliego completo
+          const first = a.page - ((a.page - 1) % 2);
+          const p1 = q(first).getBoundingClientRect();
+          const p2 = (q(first + 1) || q(first)).getBoundingClientRect();
+          if (p2.right - p1.left <= v.width) { l = p1.left; rt = p2.right; }
+        }
+        dx = (l + rt) / 2 - (v.left + v.width / 2);
+      }
+      if (a.fullY) {
+        dy = r.height <= v.height ? (r.top + r.bottom) / 2 - (v.top + v.height / 2) : r.top - v.top - 24;
+      }
+      viewport.scrollLeft += dx;
+      viewport.scrollTop += dy;
+      a.left = viewport.scrollLeft;
+      a.top = viewport.scrollTop;
+      pdfPlace = a;
+    }
+
+    function keepPdfPlace(change) {
+      if (!state.pdfDoc || state.epubReflow) { change(); return; }
+      const a = samePlace(pdfPlace, viewport) ? pdfPlace : capturePdfPlace();
+      change();
+      restorePdfPlace(a);
+      renderVisiblePages();
+    }
+
+    let pdfPlaceTimer = null;
+    viewport.addEventListener('scroll', () => {
+      clearTimeout(pdfPlaceTimer);
+      pdfPlaceTimer = setTimeout(() => {
+        if (!state.pdfDoc || state.epubReflow || !state.readingReady || samePlace(pdfPlace, viewport)) return;
+        pdfPlace = capturePdfPlace();
+      }, 150);
+    }, { passive: true });
+
     function setLayoutMode(mode) {
       if (state.epubReflow) return;
+      keepPdfPlace(() => applyLayoutMode(mode));
+      scheduleSaveReading();
+    }
+
+    function applyLayoutMode(mode) {
       state.layoutMode = mode;
       viewport.classList.remove('mode-horizontal', 'mode-spread', 'mode-vertical');
       viewport.classList.add(`mode-${mode}`);
@@ -3083,7 +3167,6 @@
 
       computeControlledZoomLimits(true);
       if (state.pdfDoc) buildPagePlaceholders();
-      scheduleSaveReading();
     }
 
     document.getElementById('btn-mode-horizontal').addEventListener('click', () => setLayoutMode('horizontal'));
@@ -3091,18 +3174,13 @@
     document.getElementById('btn-mode-vertical').addEventListener('click', () => setLayoutMode('vertical'));
 
     document.getElementById('btn-crop-margins').addEventListener('click', () => {
-      state.cropMargins = !state.cropMargins;
-      viewport.classList.toggle('crop-margins', state.cropMargins);
-      document.getElementById('btn-crop-margins').classList.toggle('active', state.cropMargins);
-      computeControlledZoomLimits(true);
-      if (state.pdfDoc) {
-        buildPagePlaceholders();
-        requestAnimationFrame(() => {
-          if (viewport.scrollHeight > viewport.clientHeight) {
-            viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
-          }
-        });
-      }
+      keepPdfPlace(() => {
+        state.cropMargins = !state.cropMargins;
+        viewport.classList.toggle('crop-margins', state.cropMargins);
+        document.getElementById('btn-crop-margins').classList.toggle('active', state.cropMargins);
+        computeControlledZoomLimits(true);
+        if (state.pdfDoc) buildPagePlaceholders();
+      });
       scheduleSaveReading();
       showToast(state.cropMargins ? 'Márgenes sup/inf ocultos y encuadre fijado' : 'Márgenes completos restaurados');
     });
@@ -3110,8 +3188,10 @@
     document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(state.scale + state.fitScale * 0.1));
     document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(state.scale - state.fitScale * 0.1));
     document.getElementById('btn-zoom-fit').addEventListener('click', () => {
-      computeControlledZoomLimits(true);
-      if (state.pdfDoc) buildPagePlaceholders();
+      keepPdfPlace(() => {
+        computeControlledZoomLimits(true);
+        if (state.pdfDoc) buildPagePlaceholders();
+      });
       showToast('Ajustado a pantalla completa');
     });
 
@@ -3422,8 +3502,11 @@
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
         if (!state.pdfDoc) return;
+        // al cambiar el tamaño (o girar la tableta) se usa el último lugar registrado
+        const place = state.epubReflow ? null : (pdfPlace && pdfPlace.doc === state.pdfDoc ? pdfPlace : capturePdfPlace());
         computeControlledZoomLimits(false);
         rebuildAllPagesPreservingScroll();
+        restorePdfPlace(place);
       }, 180);
     });
 
@@ -4251,7 +4334,7 @@
     function epubIsCols() { return epubPrefs.mode === 'cols1' || epubPrefs.mode === 'cols2'; }
 
     function applyEpubPrefs(keepPos) {
-      const anchor = keepPos ? getEpubAnchor() : null;
+      const anchor = keepPos ? currentEpubPlace() : null;
       const p = epubPrefs;
       const f = EPUB_FONTS[p.font] || EPUB_FONTS[0];
       const s = epubFlow.style;
@@ -4271,12 +4354,20 @@
       epubReader.style.backgroundImage = p.bg ? 'none' : '';
       epubReader.classList.toggle('cols', epubIsCols());
       layoutEpubCols();
-      if (anchor) restoreEpubAnchor(anchor);
+      if (anchor) {
+        restoreEpubPlace(anchor);
+        // si la fuente nueva tarda en cargar, se reacomoda al terminar
+        if (document.fonts) document.fonts.ready.then(() => { if (epubPlace === anchor && samePlace(anchor, epubReader)) restoreEpubPlace(anchor); });
+      }
       updateEpubScroll();
     }
 
     function layoutEpubCols() {
-      if (!epubIsCols()) return;
+      if (!epubIsCols()) { // quitar los ajustes de columnas para no descuadrar el modo continuo
+        epubFlow.style.paddingRight = '';
+        epubFlow.style.boxSizing = '';
+        return;
+      }
       const cols = epubPrefs.mode === 'cols2' ? 2 : 1;
       const gap = 48;
       const hpad = Math.max(24, Math.floor((window.innerWidth - epubPrefs.width) / 2));
@@ -4292,20 +4383,88 @@
       epubFlow.style.boxSizing = 'content-box';
     }
 
-    function getEpubAnchor() {
-      const blocks = epubFlow.querySelectorAll('p, h1, h2, h3, h4, li, blockquote');
-      const r0 = epubReader.getBoundingClientRect();
-      for (const b of blocks) {
-        const r = b.getBoundingClientRect();
-        if (r.width === 0 && r.height === 0) continue;
-        if (epubIsCols() ? r.right > r0.left + 8 : r.bottom > r0.top + 8) return b;
-      }
-      return null;
+    /* El ancla es el primer carácter visible (no el párrafo ni el porcentaje) */
+    let epubPlace = null;
+
+    function charRect(node, i) {
+      const r = document.createRange();
+      r.setStart(node, i);
+      r.setEnd(node, i + 1);
+      return r.getClientRects()[0] || null;
     }
 
-    function restoreEpubAnchor(el) {
-      requestAnimationFrame(() => el.scrollIntoView({ block: 'start', inline: 'start' }));
+    function captureEpubPlace() {
+      const box = epubReader.getBoundingClientRect();
+      const cols = epubReader.classList.contains('cols'); // distribución que está en pantalla
+      const seen = (r) => cols ? r.right > box.left + 4 : r.bottom > box.top + 4;
+      const nodes = [];
+      const walker = document.createTreeWalker(epubFlow, NodeFilter.SHOW_TEXT);
+      let n, pos = 0;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue.trim()) nodes.push({ n, pos });
+        pos += n.nodeValue.length;
+      }
+      const range = document.createRange();
+      let lo = 0, hi = nodes.length;
+      while (lo < hi) { // primer nodo de texto con algo visible
+        const m = (lo + hi) >> 1;
+        range.selectNodeContents(nodes[m].n);
+        const rects = range.getClientRects();
+        if (rects.length && seen(rects[rects.length - 1])) hi = m; else lo = m + 1;
+      }
+      const hit = nodes[lo];
+      if (!hit) return null;
+      let a = 0, z = hit.n.nodeValue.length - 1;
+      while (a < z) { // primer carácter visible dentro del nodo
+        const m = (a + z) >> 1;
+        let k = m, r = null;
+        while (k <= z && !(r = charRect(hit.n, k))) k++;
+        if (r && seen(r)) z = m; else a = m + 1;
+      }
+      const r = charRect(hit.n, a);
+      return {
+        doc: state.pdfDoc,
+        offset: hit.pos + a,
+        dy: r && !cols ? Math.max(0, r.top - box.top) : null,
+        left: epubReader.scrollLeft,
+        top: epubReader.scrollTop
+      };
     }
+
+    function currentEpubPlace() {
+      return samePlace(epubPlace, epubReader) ? epubPlace : captureEpubPlace();
+    }
+
+    function restoreEpubPlace(a) {
+      if (!a) return;
+      const range = epubRangeFromOffsets(a.offset, a.offset + 1);
+      const r = range && range.getClientRects()[0];
+      if (!r) return;
+      const box = epubReader.getBoundingClientRect();
+      if (epubIsCols()) {
+        const cs = getComputedStyle(epubFlow);
+        const step = parseFloat(cs.getPropertyValue('--e-flow-w')) + parseFloat(cs.getPropertyValue('--e-gap'));
+        const x = r.left - box.left + epubReader.scrollLeft - parseFloat(cs.getPropertyValue('--e-hpad'));
+        epubReader.scrollTop = 0;
+        epubReader.scrollLeft = Math.max(0, Math.floor((x + 2) / step) * step);
+      } else {
+        const dy = a.dy === null ? epubPrefs.vpad : a.dy;
+        epubReader.scrollLeft = 0;
+        epubReader.scrollTop += r.top - box.top - dy;
+      }
+      a.left = epubReader.scrollLeft;
+      a.top = epubReader.scrollTop;
+      epubPlace = a;
+    }
+
+    let epubPlaceTimer = null;
+    document.getElementById('epub-reader').addEventListener('scroll', () => {
+      clearTimeout(epubPlaceTimer);
+      epubPlaceTimer = setTimeout(() => {
+        if (!state.epubReflow || !state.readingReady || samePlace(epubPlace, epubReader)) return;
+        epubPlace = captureEpubPlace();
+      }, 150);
+    }, { passive: true });
 
     function openEpubReflow(chapters, fileName) {
       state.epubReflow = true;
@@ -4415,7 +4574,9 @@
     window.addEventListener('resize', () => {
       if (!state.epubReflow) return;
       syncHudWidth();
+      const place = epubPlace && epubPlace.doc === state.pdfDoc ? epubPlace : null;
       layoutEpubCols();
+      restoreEpubPlace(place);
       updateEpubScroll();
     });
 
@@ -4665,6 +4826,8 @@
       const data = { theme: state.theme };
       if (state.epubReflow) {
         data.frac = state.epubFrac || 0;
+        const place = currentEpubPlace();
+        if (place) data.pos = place.offset;
         data.epubPrefs = epubPrefs;
       } else {
         data.page = state.currentPage;
@@ -4720,6 +4883,9 @@
           if (frac > 0) {
             if (epubIsCols()) epubReader.scrollLeft = frac * Math.max(0, epubReader.scrollWidth - epubReader.clientWidth);
             else epubReader.scrollTop = frac * Math.max(0, epubReader.scrollHeight - epubReader.clientHeight);
+          }
+          if (Number.isInteger(saved.pos) && frac > 0) {
+            restoreEpubPlace({ doc: state.pdfDoc, offset: saved.pos, dy: null });
           }
           updateEpubScroll();
           state.readingReady = true;

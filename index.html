@@ -969,9 +969,56 @@
     .daily-bar { width: 70%; max-width: 34px; border-radius: 4px 4px 0 0; background: #38bdf8; }
     .daily-day { margin-top: 4px; font-size: 10px; color: #a1a1aa; text-align: center; line-height: 1.3; }
     @media (max-width: 620px) { .daily-val, .daily-day { font-size: 8px; } #daily-chart { gap: 2px; } }
+
+    /* ===================== TEMAS MÁGICOS DE LA BIBLIOTECA =====================
+       Para cambiar colores, edita solo las variables de cada tema.            */
+    body[data-lib="espacial"] { --bg: linear-gradient(160deg, #0b0620 0%, #1d0f45 45%, #2a1250 70%, #0d0a24 100%);
+      --acc: #c4a7ff; --acc2: #7c4dff; --rgb: 157,114,255; --panel: rgba(44,27,86,0.55); --n1: #6d28d9; --n2: #c026d3; --n3: #3b4cca; }
+    body[data-lib="lila"] { --bg: linear-gradient(160deg, #2b2140 0%, #4a3670 48%, #5d4379 72%, #2e2745 100%);
+      --acc: #e4ccff; --acc2: #b794f6; --rgb: 205,170,255; --panel: rgba(98,74,140,0.45); --n1: #b794f6; --n2: #f0abfc; --n3: #8b9cf9; }
+    body[data-lib="gris"] { --bg: linear-gradient(160deg, #17171d 0%, #2c2b37 48%, #37333f 72%, #19191f 100%);
+      --acc: #d8d3ea; --acc2: #9d94bd; --rgb: 184,176,214; --panel: rgba(72,69,88,0.42); --n1: #8e86ad; --n2: #b4a7d6; --n3: #6b7280; }
+
+    body[data-lib]:not([data-lib="clasico"]) { background: var(--bg) fixed; }
+    body[data-lib]:not([data-lib="clasico"]) #viewport { background: transparent; }
+    body[data-lib]:not([data-lib="clasico"]) #lib-ambient i:nth-child(1) { background: var(--n1); opacity: .38; }
+    body[data-lib]:not([data-lib="clasico"]) #lib-ambient i:nth-child(2) { background: var(--n2); opacity: .26; }
+    body[data-lib]:not([data-lib="clasico"]) #lib-ambient i:nth-child(3) { background: var(--n3); opacity: .3; }
+    body[data-lib]:not([data-lib="clasico"]) #lib-ambient::before, body[data-lib]:not([data-lib="clasico"]) #lib-ambient::after { content: ''; position: absolute; inset: 0; background-repeat: repeat; }
+    body[data-lib]:not([data-lib="clasico"]) #lib-ambient::before { background-image: radial-gradient(1.5px 1.5px at 23px 41px, #fff, transparent), radial-gradient(1px 1px at 131px 112px, #e9d5ff, transparent), radial-gradient(1px 1px at 187px 27px, #fff, transparent); background-size: 230px 190px; animation: twinkle 4s ease-in-out infinite alternate; }
+    body[data-lib]:not([data-lib="clasico"]) #lib-ambient::after { background-image: radial-gradient(2px 2px at 90px 170px, var(--acc), transparent), radial-gradient(1px 1px at 260px 60px, #fff, transparent); background-size: 340px 280px; animation: twinkle 6s ease-in-out -2s infinite alternate; }
+    body[data-lib]:not([data-lib="clasico"]) .lib-title { background: linear-gradient(90deg, #fff, var(--acc), var(--n2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    body[data-lib]:not([data-lib="clasico"]) #library-stats, body[data-lib]:not([data-lib="clasico"]) .stat-card, body[data-lib]:not([data-lib="clasico"]) .stat-row { background: var(--panel); border-color: rgba(var(--rgb),0.2); }
+    body[data-lib]:not([data-lib="clasico"]) #library-stats { box-shadow: 0 0 50px rgba(var(--rgb),0.12); }
+    body[data-lib]:not([data-lib="clasico"]) .stat-card:hover { border-color: rgba(var(--rgb),0.6); box-shadow: 0 0 24px rgba(var(--rgb),0.25); }
+    body[data-lib]:not([data-lib="clasico"]) .stat-row:hover { background: rgba(var(--rgb),0.2); }
+    body[data-lib]:not([data-lib="clasico"]) .stats-title, body[data-lib]:not([data-lib="clasico"]) .stat-row-speed, body[data-lib]:not([data-lib="clasico"]) .lib-time-tag { color: var(--acc); }
+    body[data-lib]:not([data-lib="clasico"]) .stats-sub, body[data-lib]:not([data-lib="clasico"]) .stat-detail, body[data-lib]:not([data-lib="clasico"]) .stats-breakdown-head, body[data-lib]:not([data-lib="clasico"]) .daily-head, body[data-lib]:not([data-lib="clasico"]) .daily-day { color: #c3bcd8; }
+    body[data-lib]:not([data-lib="clasico"]) .daily-bar, body[data-lib]:not([data-lib="clasico"]) .stat-row-bar, body[data-lib]:not([data-lib="clasico"]) .lib-prog-bar > i { background: linear-gradient(0deg, var(--acc2), var(--acc)); box-shadow: 0 0 10px rgba(var(--rgb),0.55); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-chip, body[data-lib]:not([data-lib="clasico"]) .lib-search { background: var(--panel); border-color: rgba(var(--rgb),0.35); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-chip:hover, body[data-lib]:not([data-lib="clasico"]) .lib-chip.drop-ok { background: rgba(var(--rgb),0.3); border-color: var(--acc); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-search:focus { border-color: var(--acc); box-shadow: 0 0 16px rgba(var(--rgb),0.4); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-size { accent-color: var(--acc2); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-badge { background: var(--acc); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-grid .lib-card:hover .lib-thumb { box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 28px rgba(var(--rgb),0.7); border-color: var(--acc); }
+    body[data-lib]:not([data-lib="clasico"]) .lib-export.lib-notes.has-note { color: var(--acc); box-shadow: 0 0 0 1.5px var(--acc) inset; }
+    body[data-lib]:not([data-lib="clasico"]) #notes-popup .np-card { background: linear-gradient(165deg, #1c1534, #292040); border-color: rgba(var(--rgb),0.4); }
+    body[data-lib]:not([data-lib="clasico"]) #notes-popup .np-btn { background: rgba(var(--rgb),0.2); border-color: rgba(var(--rgb),0.55); color: #f3edff; }
+    @keyframes twinkle { from { opacity: .25; } to { opacity: .85; } }
+
+    #btn-config { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; }
+    #config-menu { position: fixed; z-index: 60; min-width: 190px; padding: 8px; border-radius: 14px; background: rgba(28,21,52,0.96);
+      border: 1px solid rgba(196,167,255,0.35); box-shadow: 0 18px 45px rgba(0,0,0,0.55), 0 0 30px rgba(157,114,255,0.25); }
+    #config-menu[hidden] { display: none; }
+    #config-menu p { margin: 2px 8px 6px; font-size: 11px; color: #c3bcd8; }
+    #config-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 9px; font-size: 13px; color: #f4f4f5; text-align: left; border: 1px solid transparent; background: transparent; cursor: pointer; }
+    #config-menu button:hover { background: rgba(255,255,255,0.09); }
+    #config-menu button.on { border-color: #c4a7ff; background: rgba(157,114,255,0.18); }
+    #config-menu i { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
+    @media (prefers-reduced-motion: reduce) { #lib-ambient::before, #lib-ambient::after { animation: none !important; } }
   </style>
 </head>
-<body data-theme="black">
+<body data-theme="black" data-lib="espacial">
 
   <div id="notes-popup" role="dialog" aria-label="Subrayados y comentarios">
     <div class="np-card">
@@ -986,6 +1033,14 @@
       <div class="np-list" id="np-list"></div>
       <div class="np-foot">Ctrl+O o Esc cierran · ← → cambian de pestaña · clic en un elemento para ir a él</div>
     </div>
+  </div>
+
+  <div id="config-menu" hidden>
+    <p>Tema de la biblioteca</p>
+    <button type="button" data-lib-theme="espacial"><i style="background:linear-gradient(135deg,#1d0f45,#7c4dff,#c026d3)"></i>Morado espacial</button>
+    <button type="button" data-lib-theme="lila"><i style="background:linear-gradient(135deg,#8b9cf9,#c9a7ff,#f0abfc)"></i>Lila</button>
+    <button type="button" data-lib-theme="gris"><i style="background:linear-gradient(135deg,#37333f,#8e86ad,#d8d3ea)"></i>Grisecito</button>
+    <button type="button" data-lib-theme="clasico"><i style="background:linear-gradient(135deg,#09090b,#0ea5e9)"></i>Clásico</button>
   </div>
 
   <main id="viewport" class="mode-horizontal">
@@ -1006,6 +1061,9 @@
             <input type="file" id="empty-file-input" accept="application/pdf,.pdf,application/epub+zip,.epub" class="hidden" />
           </label>
           <button id="btn-new-folder" class="lib-chip" title="Crear una carpeta">+ Carpeta</button>
+          <button id="btn-config" class="lib-chip" type="button" title="Configuración: tema de la biblioteca" aria-label="Configuración">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.35a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04z"/></svg>
+          </button>
         </div>
         <div id="library-strip" class="lib-grid"></div>
       </div>
@@ -1172,7 +1230,7 @@
     }
 
     function getItemSpeedLabel(it, sec) {
-      const d = getItemSpeedData(it, sec);
+      const d = getItemSpeedData(it);
       return d ? `${Math.round(d.words / (d.sec / 60))} pal/min` : '—';
     }
 
@@ -1209,21 +1267,14 @@
       document.getElementById('daily-total').textContent = 'Total: ' + formatDuration(days.reduce((a, x) => a + x.sec, 0));
     }
 
-    // Palabras y segundos de lectura de un documento
-    function getItemSpeedData(it, sec) {
+    // Palabras y segundos de lectura de un documento: solo lo medido por el visor.
+    // No se estima por avance: saltar páginas o haber leído antes inflaba la velocidad.
+    function getItemSpeedData(it) {
       try {
         const o = JSON.parse(localStorage.getItem((it.type === 'epub' ? 'visor_speed_' : 'visor_speed2_') + it.fp) || 'null');
-        if (o && o.s >= 20 && o.w > 5) return { words: o.w, sec: o.s }; // medición real del visor
+        if (o && o.s >= 60 && o.w > 20) return { words: o.w, sec: o.s };
       } catch (_) {}
-      if (sec < 20) return null;
-      // Respaldo: estimación por avance. En PDF usa el conteo real del visor;
-      // los que no se han vuelto a abrir se aproximan a 275 palabras por página
-      const words = it.type === 'epub'
-        ? (it.totalWords || 0) * (it.lastFrac || 0)
-        : (it.pageCum
-          ? (it.pageCum[Math.max(0, (it.lastPage || 1) - 1)] || 0)
-          : Math.max(0, (it.lastPage || 1) - 1) * 275);
-      return words > 20 ? { words, sec } : null;
+      return null;
     }
 
     function renderLibraryStats(items) {
@@ -1261,7 +1312,7 @@
           topBook = it;
         }
 
-        const d = getItemSpeedData(it, sec);
+        const d = getItemSpeedData(it);
         if (d) { speedWords += d.words; speedSec += d.sec; }
 
         return { it, sec, notes, pct };
@@ -1285,7 +1336,7 @@
         <div class="stat-card">
           <div class="stat-label">Velocidad media</div>
           <div class="stat-val">${avgWpm}</div>
-          <div class="stat-detail">${speedSec > 0 ? 'Promedio de tus documentos' : 'Lee unos minutos para estimar'}</div>
+          <div class="stat-detail">${speedSec > 0 ? 'Medida mientras lees' : 'Lee unos minutos para estimar'}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Progreso y anotaciones</div>
@@ -2150,6 +2201,37 @@
 
     // Al volver con el botón "atrás", refrescar progreso y tiempos
     window.addEventListener('pageshow', (e) => { if (e.persisted) renderLibrary(); });
+
+    /* ===== Configuración: tema de la biblioteca ===== */
+    (function () {
+      const btn = document.getElementById('btn-config');
+      const menu = document.getElementById('config-menu');
+      const opts = Array.from(menu.querySelectorAll('[data-lib-theme]'));
+      const apply = (name) => {
+        if (!opts.some(o => o.dataset.libTheme === name)) name = 'espacial';
+        document.body.dataset.lib = name;
+        opts.forEach(o => o.classList.toggle('on', o.dataset.libTheme === name));
+      };
+      let saved = null;
+      try { saved = localStorage.getItem('visor_lib_theme'); } catch (_) {}
+      apply(saved);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.hidden = !menu.hidden;
+        if (menu.hidden) return;
+        const r = btn.getBoundingClientRect();
+        menu.style.top = (r.bottom + 6) + 'px';
+        menu.style.left = Math.max(8, Math.min(r.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+      });
+      opts.forEach(o => o.addEventListener('click', () => {
+        apply(o.dataset.libTheme);
+        try { localStorage.setItem('visor_lib_theme', o.dataset.libTheme); } catch (_) {}
+        menu.hidden = true;
+      }));
+      document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.hidden = true; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.hidden = true; });
+      document.getElementById('viewport').addEventListener('scroll', () => { menu.hidden = true; }, { passive: true });
+    })();
 
     renderLibrary();
   </script>
