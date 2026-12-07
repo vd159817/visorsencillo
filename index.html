@@ -746,33 +746,11 @@
     @keyframes blobA { from { transform: translate(0, 0) scale(1); } to { transform: translate(7vw, 5vh) scale(1.18); } }
     @keyframes blobB { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-8vw, -6vh) scale(.92); } }
 
-    .hero-card { border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; padding: 22px 28px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(255,255,255,0.02) 45%, rgba(167,139,250,0.07));
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .25s, box-shadow .25s; }
-    .hero-card.drag { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.25), 0 0 60px rgba(56,189,248,0.2); }
-    .hero-main { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px 26px; }
-    .hero-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
-      color: #38bdf8; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); }
-    .hero-text h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #f4f4f5; }
-    .hero-text p { margin: 0; font-size: 13px; line-height: 1.55; color: #a1a1aa; max-width: 56ch; }
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
     .btn-primary, .btn-ghost { padding: 10px 18px; border-radius: 12px; font-size: 13px; cursor: pointer; transition: transform .15s, background .15s; white-space: nowrap; }
     .btn-primary { background: #0ea5e9; color: #09090b; font-weight: 600; box-shadow: 0 8px 22px rgba(14,165,233,0.25); }
     .btn-primary:hover { background: #38bdf8; transform: translateY(-1px); }
     .btn-ghost { background: rgba(255,255,255,0.05); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.12); }
     .btn-ghost:hover { background: rgba(255,255,255,0.1); transform: translateY(-1px); }
-    .hero-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; padding-top: 16px;
-      border-top: 1px solid rgba(255,255,255,0.08); max-height: 120px; overflow: hidden;
-      transition: max-height .4s cubic-bezier(.2,.8,.2,1), opacity .3s, margin .4s, padding .4s; }
-    .hero-keys > div { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.03); font-size: 11px; color: #a1a1aa; line-height: 1.35; }
-    .hero-keys > div b { display: block; font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #e4e4e7; margin-bottom: 2px; }
-    #empty-state.in-folder .hero-keys { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; border-color: transparent; }
-    #empty-state.in-folder .hero-text p { display: none; }
-    @media (max-width: 860px) {
-      .hero-main { grid-template-columns: auto 1fr; }
-      .hero-actions { grid-column: 1 / -1; justify-content: flex-start; }
-      .hero-keys { grid-template-columns: repeat(2, 1fr); max-height: 320px; }
-    }
 
     .lib-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 28px 2px 16px; }
     .lib-toolbar .grow { flex: 1 1 auto; min-width: 8px; }
@@ -980,6 +958,17 @@
     @media (prefers-reduced-motion: reduce) {
       #lib-ambient i, .lib-grid .lib-card { animation: none !important; }
     }
+
+    /* ===== Gráfica de lectura por día ===== */
+    .daily-box { margin: 14px 0; }
+    .daily-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #a1a1aa; margin-bottom: 8px; }
+    #daily-chart { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+    .daily-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .daily-val { height: 14px; font-size: 10px; color: #e4e4e7; white-space: nowrap; }
+    .daily-track { height: 120px; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .daily-bar { width: 70%; max-width: 34px; border-radius: 4px 4px 0 0; background: #38bdf8; }
+    .daily-day { margin-top: 4px; font-size: 10px; color: #a1a1aa; text-align: center; line-height: 1.3; }
+    @media (max-width: 620px) { .daily-val, .daily-day { font-size: 8px; } #daily-chart { gap: 2px; } }
   </style>
 </head>
 <body data-theme="black">
@@ -1004,40 +993,18 @@
     <div id="empty-state" class="m-auto w-full px-8 py-10">
       <div id="lib-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 
-      <section id="hero" class="hero-card">
-        <div class="hero-main">
-          <div class="hero-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          </div>
-          <div class="hero-text">
-            <h1>Visor de Lectura Académica Inmersiva</h1>
-            <p>Arrastra un archivo PDF o EPUB aquí o selecciónalo desde tu equipo. Todo el procesamiento ocurre localmente en tu navegador sin subir archivos a ningún servidor.</p>
-          </div>
-          <div class="hero-actions">
-            <label class="btn-primary">
-              Seleccionar PDF / EPUB
-              <input type="file" id="empty-file-input" accept="application/pdf,.pdf,application/epub+zip,.epub" class="hidden" />
-            </label>
-            <button id="btn-load-demo" class="btn-ghost">Cargar documento de prueba</button>
-          </div>
-        </div>
-        <div class="hero-keys">
-          <div><b>Teclas 1 – 5</b>Subrayado inmediato</div>
-          <div><b>Tecla 0</b>Agregar comentario</div>
-          <div><b>Tecla 9</b>Texto libre en margen</div>
-          <div><b>←/→ · Re/AvPág</b>1 pág. / 2 págs.</div>
-          <div><b>Ctrl + ←</b>Salir de una carpeta</div>
-        </div>
-      </section>
-
       <!-- Biblioteca: documentos abiertos anteriormente (guardados en este navegador) -->
-      <div id="library-section" class="hidden">
+      <div id="library-section">
         <div class="lib-toolbar">
           <div id="library-head"></div>
           <div class="grow"></div>
           <input id="lib-search" class="lib-search" type="text" placeholder="Buscar en la biblioteca…  ( / )" autocomplete="off" spellcheck="false" />
           <input id="lib-size" class="lib-size" type="range" min="110" max="260" step="10" title="Tamaño de las portadas" />
           <span id="library-count" class="text-[11px] text-zinc-500"></span>
+          <label class="lib-chip cursor-pointer" title="Agregar un PDF o EPUB (también puedes arrastrarlo a la ventana)">
+            + Archivo
+            <input type="file" id="empty-file-input" accept="application/pdf,.pdf,application/epub+zip,.epub" class="hidden" />
+          </label>
           <button id="btn-new-folder" class="lib-chip" title="Crear una carpeta">+ Carpeta</button>
         </div>
         <div id="library-strip" class="lib-grid"></div>
@@ -1053,6 +1020,10 @@
           <span class="stats-sub" id="stats-updated">Tiempo activo registrado automáticamente</span>
         </div>
         <div class="stats-grid" id="stats-grid"></div>
+        <div class="daily-box">
+          <div class="daily-head"><span>Horas de lectura por día (últimos 14 días)</span><span id="daily-total"></span></div>
+          <div id="daily-chart"></div>
+        </div>
         <div class="stats-breakdown" id="stats-breakdown"></div>
       </section>
     </div>
@@ -1201,22 +1172,8 @@
     }
 
     function getItemSpeedLabel(it, sec) {
-      if (sec < 20) return '—';
-      if (it.type === 'epub') {
-        const frac = typeof it.lastFrac === 'number' ? it.lastFrac : 0;
-        const words = (it.totalWords || 0) * frac;
-        if (words > 20) {
-          const wpm = Math.round(words / (sec / 60));
-          return `${wpm} pal/min`;
-        }
-        return '—';
-      }
-      const pagesRead = Math.max(0, (it.lastPage || 1) - 1);
-      if (pagesRead >= 1) {
-        const pph = (pagesRead / (sec / 3600)).toFixed(1);
-        return `${pph} págs/h`;
-      }
-      return '—';
+      const d = getItemSpeedData(it, sec);
+      return d ? `${Math.round(d.words / (d.sec / 60))} pal/min` : '—';
     }
 
     function countItemAnnotations(it) {
@@ -1230,15 +1187,52 @@
       }
     }
 
+    function renderDailyChart() {
+      let log = {};
+      try { log = JSON.parse(localStorage.getItem('visor_daily') || '{}') || {}; } catch (_) {}
+      const days = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        days.push({ d, sec: Number(log[key]) || 0 });
+      }
+      const max = Math.max(3600, ...days.map(x => x.sec)); // la escala mínima es 1 hora
+      const hours = (sec) => (sec / 3600).toFixed(1) + ' h';
+      document.getElementById('daily-chart').innerHTML = days.map(({ d, sec }) => `
+        <div class="daily-col" title="${d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}: ${formatDuration(sec)}">
+          <div class="daily-val">${sec >= 360 ? hours(sec) : (sec >= 60 ? Math.floor(sec / 60) + ' m' : '')}</div>
+          <div class="daily-track"><div class="daily-bar" style="height:${sec ? Math.max(2, Math.round(sec / max * 100)) : 0}%"></div></div>
+          <div class="daily-day">${d.toLocaleDateString('es-MX', { weekday: 'narrow' })}<br>${d.getDate()}</div>
+        </div>`).join('');
+      document.getElementById('daily-total').textContent = 'Total: ' + formatDuration(days.reduce((a, x) => a + x.sec, 0));
+    }
+
+    // Palabras y segundos de lectura de un documento
+    function getItemSpeedData(it, sec) {
+      try {
+        const o = JSON.parse(localStorage.getItem((it.type === 'epub' ? 'visor_speed_' : 'visor_speed2_') + it.fp) || 'null');
+        if (o && o.s >= 20 && o.w > 5) return { words: o.w, sec: o.s }; // medición real del visor
+      } catch (_) {}
+      if (sec < 20) return null;
+      // Respaldo: estimación por avance. En PDF usa el conteo real del visor;
+      // los que no se han vuelto a abrir se aproximan a 275 palabras por página
+      const words = it.type === 'epub'
+        ? (it.totalWords || 0) * (it.lastFrac || 0)
+        : (it.pageCum
+          ? (it.pageCum[Math.max(0, (it.lastPage || 1) - 1)] || 0)
+          : Math.max(0, (it.lastPage || 1) - 1) * 275);
+      return words > 20 ? { words, sec } : null;
+    }
+
     function renderLibraryStats(items) {
       const box = document.getElementById('library-stats');
       const grid = document.getElementById('stats-grid');
       const breakdown = document.getElementById('stats-breakdown');
-      if (!items || !items.length) {
-        box.classList.add('hidden');
-        return;
-      }
+      items = items || [];
       box.classList.remove('hidden');
+      renderDailyChart();
 
       let totalSec = 0;
       let completed = 0;
@@ -1246,9 +1240,9 @@
       let topBook = null;
       let topSec = -1;
 
-      // Para velocidad media global (páginas equivalentes / hora)
-      let totalEqPages = 0;
-      let timedForSpeedSec = 0;
+      // Velocidad media global en palabras por minuto
+      let speedWords = 0;
+      let speedSec = 0;
 
       const enriched = items.map(it => {
         const sec = getEffectiveItemTime(it);
@@ -1267,26 +1261,13 @@
           topBook = it;
         }
 
-        if (sec >= 20) {
-          if (it.type === 'epub' && it.totalWords && it.lastFrac > 0.01) {
-            const wordsRead = it.totalWords * it.lastFrac;
-            totalEqPages += wordsRead / 275;
-            timedForSpeedSec += sec;
-          } else if (it.type !== 'epub' && (it.lastPage || 1) > 1) {
-            totalEqPages += (it.lastPage - 1);
-            timedForSpeedSec += sec;
-          }
-        }
+        const d = getItemSpeedData(it, sec);
+        if (d) { speedWords += d.words; speedSec += d.sec; }
 
         return { it, sec, notes, pct };
       });
 
-      const avgPph = timedForSpeedSec > 0
-        ? `${(totalEqPages / (timedForSpeedSec / 3600)).toFixed(1)} págs/h`
-        : 'Sin datos aún';
-      const avgWpm = timedForSpeedSec > 0
-        ? `≈ ${Math.round((totalEqPages * 275) / (timedForSpeedSec / 60))} pal/min`
-        : 'Lee unos minutos para estimar';
+      const avgWpm = speedSec > 0 ? `${Math.round(speedWords / (speedSec / 60))} pal/min` : 'Sin datos aún';
 
       const topTitle = topBook && topSec > 0
         ? topBook.name.replace(/\.(pdf|epub)$/i, '')
@@ -1303,8 +1284,8 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">Velocidad media</div>
-          <div class="stat-val">${avgPph}</div>
-          <div class="stat-detail">${avgWpm}</div>
+          <div class="stat-val">${avgWpm}</div>
+          <div class="stat-detail">${speedSec > 0 ? 'Promedio de tus documentos' : 'Lee unos minutos para estimar'}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Progreso y anotaciones</div>
@@ -1664,7 +1645,6 @@
         document.getElementById('empty-state').classList.toggle('in-folder', !!libFolderId);
         renderLibraryStats(items);
 
-        if (!items.length && !folders.length) { section.classList.add('hidden'); return; }
         section.classList.remove('hidden');
 
         let n = 0;
@@ -1775,13 +1755,7 @@
       }
     }, true);
 
-    (function () {
-      const hero = document.getElementById('hero');
-      const hasFiles = (ev) => ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files');
-      window.addEventListener('dragover', (ev) => { if (!state.pdfDoc && hasFiles(ev)) hero.classList.add('drag'); });
-      window.addEventListener('dragleave', (ev) => { if (!ev.relatedTarget) hero.classList.remove('drag'); });
-      window.addEventListener('drop', () => hero.classList.remove('drag'));
-    })();
+
 
     document.getElementById('btn-new-folder').addEventListener('click', () => {
       if (createFolder()) renderLibrary();
@@ -1824,7 +1798,6 @@
       handleFileSelection(e.target.files[0]);
       e.target.value = '';
     });
-    document.getElementById('btn-load-demo').addEventListener('click', () => { location.href = VISOR + '?demo=1'; });
 
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => {

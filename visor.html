@@ -1239,6 +1239,7 @@
         if (!meta) return;
         meta.readingTimeSec = Math.floor(state.readingTimeSec);
         meta.fp = state.docFingerprint;
+        if (!state.epubReflow && state.pageCum) meta.pageCum = state.pageCum;
         if (state.epubReflow && state.epubTotalWords > 0) {
           meta.totalWords = state.epubTotalWords;
         }
@@ -1260,7 +1261,8 @@
 
     function speedStorageKey(fp) {
       const key = fp || state.docFingerprint || state.fileName;
-      return key ? `visor_speed_${key}` : null;
+      // Los PDF usan clave nueva para no mezclar con las mediciones estimadas de antes
+      return key ? `${state.epubReflow ? 'visor_speed_' : 'visor_speed2_'}${key}` : null;
     }
 
     function loadBookSpeed() {
@@ -1323,7 +1325,7 @@
     function currentReadPos() {
       // Posición actual expresada en palabras (así PDF y EPUB usan la misma lógica)
       if (state.epubReflow) return (state.epubFrac || 0) * (state.epubTotalWords || 0);
-      return (state.currentPage || 1) * WORDS_PER_PAGE;
+      return state.pageCum[(state.currentPage || 1) - 1] || 0; // palabras reales antes de esta página
     }
 
     function registerSettle(pos, since) {
@@ -1343,6 +1345,7 @@
 
     function trackReadingProgress() {
       if (state.epubReflow && !(state.epubTotalWords > 0)) return;
+      if (!state.epubReflow && !state.pageCum) return; // aún contando palabras
       const now = state.sessionTimeSec;
       const pos = currentReadPos();
       const d = state.dwell;
@@ -1371,12 +1374,46 @@
         const wpm = Math.round(words / (sec / 60));
         const pph = Number(((wpm * 60) / WORDS_PER_PAGE).toFixed(1));
         return {
-          label: state.epubReflow ? `${wpm} pal/min` : `${pph} págs/h`,
+          label: `${wpm} pal/min`,
           pagesPerHour: pph,
           wpm
         };
       }
-      return { label: 'calculando…', pagesPerHour: 0, wpm: null };
+      const sinTexto = !state.epubReflow && state.pageCum && state.pageCum[state.numPages] < 20;
+      return { label: sinTexto ? 'PDF sin texto' : 'calculando…', pagesPerHour: 0, wpm: null };
+    }
+
+    /* Cuenta las palabras reales de cada página del PDF (en segundo plano).
+       state.pageCum[n] = palabras acumuladas hasta el final de la página n */
+    async function countPdfWords(doc) {
+      state.pageCum = null;
+      try {
+        const cum = [0];
+        for (let i = 1; i <= doc.numPages; i++) {
+          const content = await (await doc.getPage(i)).getTextContent();
+          if (state.pdfDoc !== doc) return; // se abrió otro documento
+          const text = content.items.map(t => (t.str || '') + (t.hasEOL ? '\n' : '')).join('')
+            .replace(/(\p{L})-\n(\p{L})/gu, '$1$2'); // une palabras cortadas con guion
+          const words = text.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+          cum.push(cum[i - 1] + words);
+        }
+        state.pageCum = cum;
+        resetSpeedTracking();
+        if (state.libraryId) updateLibraryStatsMeta(state.libraryId);
+      } catch (e) {
+        console.warn('No se pudieron contar las palabras:', e);
+      }
+    }
+
+    // Registro por día (lo usa la gráfica de la biblioteca)
+    function addDailyTime(sec) {
+      try {
+        const d = new Date();
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const log = JSON.parse(localStorage.getItem('visor_daily') || '{}') || {};
+        log[key] = (Number(log[key]) || 0) + sec;
+        localStorage.setItem('visor_daily', JSON.stringify(log));
+      } catch (_) {}
     }
 
     // Reloj de 1 segundo: solo cuenta cuando hay un libro abierto y la pestaña está visible
@@ -1390,6 +1427,7 @@
         const delta = Math.min(5, (now - state.lastTickAt) / 1000);
         state.readingTimeSec += delta;
         state.sessionTimeSec += delta;
+        addDailyTime(delta);
         trackReadingProgress();
         if (Math.floor(state.readingTimeSec) % 10 === 0) {
           saveBookTimeNow();
@@ -1523,6 +1561,7 @@
         emptyState.style.display = 'none';
 
         startReadingSession();
+        countPdfWords(state.pdfDoc);
         computeControlledZoomLimits(true);
         buildPagePlaceholders();
         updatePageIndicator();
@@ -2119,7 +2158,7 @@
         pagePill.innerHTML =
           `<span>${posPart}</span>` +
           `<span class="pill-sep">·</span>` +
-          `<span class="pill-speed" title="Velocidad de lectura estimada (${speed.pagesPerHour} págs/h)">⚡ ${speed.label}</span>` +
+          `<span class="pill-speed" title="Velocidad de lectura estimada">⚡ ${speed.label}</span>` +
           `<span class="pill-sep">·</span>` +
           timesHtml +
           `<span>⌕</span>`;
@@ -3299,6 +3338,7 @@
           if (meta.type === 'epub') meta.totalWords = state.epubTotalWords;
           meta.note = getBookNote(meta.fp) || undefined;
         }
+        if (meta.type !== 'epub' && state.pageCum) meta.pageCum = state.pageCum;
         await libSave(meta, null);
       } catch (e) {
         console.error(e);
@@ -4641,6 +4681,7 @@
           if (!meta) return;
           meta.lastPage = state.currentPage;
           meta.numPages = state.numPages;
+          if (!state.epubReflow && state.pageCum) meta.pageCum = state.pageCum;
           meta.readingTimeSec = Math.floor(state.readingTimeSec);
           if (state.epubReflow) {
             meta.lastFrac = state.epubFrac || 0;
