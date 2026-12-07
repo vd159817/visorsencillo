@@ -498,15 +498,15 @@
       bottom: 12px;
       left: 16px;
       z-index: 40;
-      background: rgba(20, 22, 26, 0.78);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(20, 22, 26, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       border-radius: 9999px;
       padding: 4px 12px;
       font-size: 11px;
       font-family: 'JetBrains Mono', monospace;
-      color: rgba(229, 231, 235, 0.85);
-      transition: opacity 0.35s ease, border-color 0.2s ease;
+      color: rgba(243, 244, 246, 0.98);
+      transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.2s ease;
       pointer-events: auto;
       cursor: pointer;
       display: inline-flex;
@@ -514,10 +514,11 @@
       gap: 8px;
     }
     #page-pill:hover { color: #fff; border-color: rgba(56, 189, 248, 0.5); }
-    #page-pill.hud-hidden { opacity: 0.32; }
+    #page-pill.hud-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
     .pill-sep { opacity: 0.3; }
     .pill-speed { color: #7dd3fc; }
-    .pill-time { color: #a1a1aa; }
+    .pill-time { color: #d4d4d8; }
+    .pill-lbl { color: #a1a1aa; }
 
     #comment-tooltip {
       position: fixed;
@@ -1196,6 +1197,11 @@
     <!-- Tamaño de la interfaz -->
     <button id="btn-ui-size" class="hud-btn font-mono text-[11px] px-1.5 py-1" title="Tamaño de la interfaz: Normal / Grande / Extra grande">Aa</button>
 
+    <!-- Reiniciar estadísticas de lectura -->
+    <button id="btn-reset-stats" class="hud-btn" title="Reiniciar estadísticas de lectura (sesión y totales de este libro)">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg>
+    </button>
+
     <div class="hud-sep"></div>
 
     <!-- Temas de lectura -->
@@ -1473,6 +1479,13 @@
       sessionTimeSec: 0,       // Tiempo acumulado en la sesión actual
       sessionPagesVisited: new Set(),
       sessionStartFrac: null,
+      // Velocidad: solo cuenta tramos "confirmados" (te detuviste >= 5 s en cada extremo)
+      sessionReadWords: 0,
+      sessionReadSec: 0,
+      bookReadWords: 0,
+      bookReadSec: 0,
+      dwell: null,
+      lastSettle: null,
       epubTotalWords: 0,
       lastTickAt: null
     };
@@ -1566,65 +1579,134 @@
       } catch (_) {}
     }
 
+    /* ----- Velocidad de lectura basada en "paradas" -----
+       Solo se cuenta un tramo cuando te detienes >= SETTLE_SEC en una posición y luego
+       avanzas hasta otra posición donde también te detienes >= SETTLE_SEC. Los saltos
+       rápidos buscando un capítulo nunca llegan a contar, y los tramos con una velocidad
+       imposible (saltos) o casi nula (te fuiste del libro) se descartan. */
+    const WORDS_PER_PAGE = 275;
+    const SETTLE_SEC = 5;      // segundos quieto para considerar que "estás leyendo ahí"
+    const MOVE_WORDS = 40;     // movimiento mínimo (en palabras) para considerar que te moviste
+    const MAX_WPM = 900;       // por encima de esto es un salto, no lectura
+    const MIN_WPM = 40;        // por debajo de esto probablemente te distrajiste
+    const MAX_SEG_WORDS = 2500;
+
+    function speedStorageKey(fp) {
+      const key = fp || state.docFingerprint || state.fileName;
+      return key ? `visor_speed_${key}` : null;
+    }
+
+    function loadBookSpeed() {
+      const k = speedStorageKey();
+      state.bookReadWords = 0; state.bookReadSec = 0;
+      if (!k) return;
+      try {
+        const o = JSON.parse(localStorage.getItem(k) || 'null');
+        if (o) {
+          state.bookReadWords = Math.max(0, Number(o.w) || 0);
+          state.bookReadSec = Math.max(0, Number(o.s) || 0);
+        }
+      } catch (_) {}
+    }
+
+    function saveBookSpeed() {
+      const k = speedStorageKey();
+      if (!k) return;
+      try {
+        localStorage.setItem(k, JSON.stringify({ w: Math.round(state.bookReadWords), s: Math.round(state.bookReadSec) }));
+      } catch (_) {}
+    }
+
+    function resetSpeedTracking() {
+      state.dwell = null;
+      state.lastSettle = null;
+    }
+
     function startReadingSession() {
       state.readingTimeSec = loadBookTime();
+      loadBookSpeed();
       state.sessionTimeSec = 0;
+      state.sessionReadWords = 0;
+      state.sessionReadSec = 0;
+      resetSpeedTracking();
       state.sessionPagesVisited = new Set([state.currentPage || 1]);
       state.sessionStartFrac = state.epubReflow ? (state.epubFrac || 0) : null;
       state.lastTickAt = Date.now();
+    }
+
+    function resetReadingStats() {
+      if (!state.pdfDoc) { showToast('Abre un libro primero'); return; }
+      if (!confirm('¿Reiniciar las estadísticas de este libro?\n\nSe pondrán en cero el tiempo total, el tiempo de la sesión y la velocidad de lectura.')) return;
+      state.readingTimeSec = 0;
+      state.sessionTimeSec = 0;
+      state.sessionReadWords = 0;
+      state.sessionReadSec = 0;
+      state.bookReadWords = 0;
+      state.bookReadSec = 0;
+      state.sessionPagesVisited = new Set([state.currentPage || 1]);
+      state.sessionStartFrac = state.epubReflow ? (state.epubFrac || 0) : null;
+      resetSpeedTracking();
+      state.lastTickAt = Date.now();
+      saveBookTimeNow();
+      saveBookSpeed();
+      updatePageIndicator();
+      showToast('Estadísticas reiniciadas');
+    }
+
+    function currentReadPos() {
+      // Posición actual expresada en palabras (así PDF y EPUB usan la misma lógica)
+      if (state.epubReflow) return (state.epubFrac || 0) * (state.epubTotalWords || 0);
+      return (state.currentPage || 1) * WORDS_PER_PAGE;
+    }
+
+    function registerSettle(pos, since) {
+      const prev = state.lastSettle;
+      state.lastSettle = { pos, t: since };
+      if (!prev) return;                       // primera parada: solo marca el punto de partida
+      const words = pos - prev.pos;
+      const dt = since - prev.t;
+      if (words <= 0 || dt <= 0) return;       // retrocediste: solo se re-ancla
+      const wpm = words / (dt / 60);
+      if (words > MAX_SEG_WORDS || wpm > MAX_WPM || wpm < MIN_WPM) return; // salto o distracción
+      state.sessionReadWords += words;
+      state.sessionReadSec += dt;
+      state.bookReadWords += words;
+      state.bookReadSec += dt;
+    }
+
+    function trackReadingProgress() {
+      if (state.epubReflow && !(state.epubTotalWords > 0)) return;
+      const now = state.sessionTimeSec;
+      const pos = currentReadPos();
+      const d = state.dwell;
+      if (!d || Math.abs(pos - d.pos) > MOVE_WORDS) {
+        state.dwell = { pos, since: now, settled: false };   // te moviste: reinicia la cuenta de 5 s
+        return;
+      }
+      if (!d.settled && now - d.since >= SETTLE_SEC) {
+        d.settled = true;
+        registerSettle(d.pos, d.since);
+      }
     }
 
     function getReadingSpeedMetrics() {
       // Devuelve { label: string, pagesPerHour: number, wpm: number | null }
       if (!state.pdfDoc) return { label: '', pagesPerHour: 0, wpm: null };
 
-      if (state.epubReflow) {
-        const curFrac = state.epubFrac || 0;
-        const startFrac = state.sessionStartFrac !== null ? state.sessionStartFrac : curFrac;
-        const deltaFrac = Math.max(0, curFrac - startFrac);
-
-        // Si lleva al menos 15s leyendo y ha avanzado en la sesión, usamos ritmo de sesión; si no, histórico
-        let wordsRead = 0;
-        let elapsedSec = 0;
-        if (state.sessionTimeSec >= 15 && deltaFrac > 0.002 && state.epubTotalWords > 0) {
-          wordsRead = deltaFrac * state.epubTotalWords;
-          elapsedSec = state.sessionTimeSec;
-        } else if (state.readingTimeSec >= 20 && curFrac > 0.002 && state.epubTotalWords > 0) {
-          wordsRead = curFrac * state.epubTotalWords;
-          elapsedSec = state.readingTimeSec;
-        }
-
-        if (elapsedSec > 0 && wordsRead > 5) {
-          const wpm = Math.round(wordsRead / (elapsedSec / 60));
-          const pph = Number(((wpm * 60) / 275).toFixed(1)); // ~275 palabras = 1 página estándar
-          return {
-            label: `${wpm} pal/min`,
-            pagesPerHour: pph,
-            wpm
-          };
-        }
-        return { label: 'calculando…', pagesPerHour: 0, wpm: null };
+      let words = 0, sec = 0;
+      if (state.sessionReadSec >= 20) {
+        words = state.sessionReadWords; sec = state.sessionReadSec;
+      } else if (state.bookReadSec >= 20) {
+        words = state.bookReadWords; sec = state.bookReadSec;
       }
 
-      // Modo PDF: calcular páginas/hora combinando avance de sesión e histórico
-      const visitedCount = Math.max(1, state.sessionPagesVisited.size);
-      let pages = 0;
-      let sec = 0;
-
-      if (state.sessionTimeSec >= 15 && visitedCount > 1) {
-        pages = visitedCount - 1;
-        sec = state.sessionTimeSec;
-      } else if (state.readingTimeSec >= 20 && state.currentPage > 1) {
-        pages = state.currentPage - 1;
-        sec = state.readingTimeSec;
-      }
-
-      if (sec > 0 && pages > 0) {
-        const pph = Number((pages / (sec / 3600)).toFixed(1));
+      if (sec > 0 && words > 5) {
+        const wpm = Math.round(words / (sec / 60));
+        const pph = Number(((wpm * 60) / WORDS_PER_PAGE).toFixed(1));
         return {
-          label: `${pph} págs/h`,
+          label: state.epubReflow ? `${wpm} pal/min` : `${pph} págs/h`,
           pagesPerHour: pph,
-          wpm: null
+          wpm
         };
       }
       return { label: 'calculando…', pagesPerHour: 0, wpm: null };
@@ -1641,8 +1723,10 @@
         const delta = Math.min(5, (now - state.lastTickAt) / 1000);
         state.readingTimeSec += delta;
         state.sessionTimeSec += delta;
+        trackReadingProgress();
         if (Math.floor(state.readingTimeSec) % 10 === 0) {
           saveBookTimeNow();
+          saveBookSpeed();
         }
         updatePageIndicator();
       }
@@ -1653,6 +1737,7 @@
       if (document.hidden) {
         state.lastTickAt = null;
         saveBookTimeNow();
+        saveBookSpeed();
       } else if (state.pdfDoc) {
         state.lastTickAt = Date.now();
       }
@@ -1703,6 +1788,15 @@
     /* ============================================================================
        HUD AUTO-OCULTABLE (LECTURA INMERSIVA)
        ============================================================================ */
+    function hideHudNow() {
+      if (commentModal.classList.contains('flex') || exportModal.classList.contains('flex') || state.selectedFreeTextId) return;
+      clearTimeout(state.hudTimer);
+      topHud.classList.add('hud-hidden');
+      pagePill.classList.add('hud-hidden');
+      const epPanel = document.getElementById('epub-panel');
+      if (epPanel) epPanel.classList.add('hud-hidden');
+    }
+
     function revealHud() {
       topHud.classList.remove('hud-hidden');
       pagePill.classList.remove('hud-hidden');
@@ -1723,7 +1817,16 @@
     topHud.addEventListener('mouseleave', revealHud);
     window.addEventListener('mousemove', (e) => {
       if (e.clientX > window.innerWidth - 65) revealHud();
+      else if (e.clientY > window.innerHeight - 56 && e.clientX < 560) revealHud(); // esquina inferior izquierda (barra de página)
     });
+    // Un clic en la pantalla oculta las barras al instante
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#top-hud, #page-pill, #epub-panel, #goto-popup, #comment-modal, #export-modal, #comment-tooltip')) return;
+      hideHudNow();
+    });
+    pagePill.addEventListener('mouseenter', () => clearTimeout(state.hudTimer));
+    pagePill.addEventListener('mouseleave', revealHud);
+    document.getElementById('btn-reset-stats').addEventListener('click', resetReadingStats);
 
     /* ============================================================================
        CARGA DE DOCUMENTO PDF O EPUB
@@ -2337,6 +2440,11 @@
       }
       const speed = getReadingSpeedMetrics();
       const timeTxt = formatDuration(state.readingTimeSec, true);
+      const sessTxt = formatDuration(state.sessionTimeSec, true);
+      const timesHtml =
+        `<span class="pill-time" title="Tiempo de esta sesión"><span class="pill-lbl">sesión</span> ${sessTxt}</span>` +
+        `<span class="pill-sep">·</span>` +
+        `<span class="pill-time" title="Tiempo total acumulado en este libro"><span class="pill-lbl">total</span> ${timeTxt}</span>`;
 
       if (state.epubReflow) {
         const pct = Math.round((state.epubFrac || 0) * 100);
@@ -2346,7 +2454,7 @@
           `<span class="pill-sep">·</span>` +
           `<span class="pill-speed" title="Velocidad de lectura estimada (${speed.pagesPerHour} págs/h)">⚡ ${speed.label}</span>` +
           `<span class="pill-sep">·</span>` +
-          `<span class="pill-time" title="Tiempo acumulado en este libro">⏱ ${timeTxt}</span>` +
+          timesHtml +
           `<span>⌕</span>`;
         return;
       }
@@ -2356,7 +2464,7 @@
         `<span class="pill-sep">·</span>` +
         `<span class="pill-speed" title="Ritmo de lectura">⚡ ${speed.label}</span>` +
         `<span class="pill-sep">·</span>` +
-        `<span class="pill-time" title="Tiempo acumulado en este libro">⏱ ${timeTxt}</span>` +
+        timesHtml +
         `<span>⌕</span>`;
     }
 
