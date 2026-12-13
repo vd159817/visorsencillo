@@ -922,6 +922,13 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg>
     </button>
 
+    
+
+    <!-- Aviso cada 15 minutos de lectura -->
+    <button id="btn-reminder" class="hud-btn" title="Avisarme cada 15 minutos de lectura" aria-pressed="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+
     <div class="hud-sep"></div>
 
     <!-- Temas de lectura -->
@@ -1170,12 +1177,12 @@
        UTILIDADES & NOTIFICACIONES
        ============================================================================ */
     let toastTimeout = null;
-    function showToast(msg) {
+    function showToast(msg, ms = 2400) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('opacity-0');
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => el.classList.add('opacity-0'), 2400);
+      toastTimeout = setTimeout(() => el.classList.add('opacity-0'), ms);
     }
 
     function uid() {
@@ -1306,6 +1313,7 @@
     function resetReadingStats() {
       if (!state.pdfDoc) { showToast('Abre un libro primero'); return; }
       if (!confirm('¿Reiniciar las estadísticas de este libro?\n\nSe pondrán en cero el tiempo total, el tiempo de la sesión y la velocidad de lectura.')) return;
+      resetReminder();
       state.readingTimeSec = 0;
       state.sessionTimeSec = 0;
       state.sessionReadWords = 0;
@@ -1416,6 +1424,80 @@
       } catch (_) {}
     }
 
+    /* ----- Aviso cada cuarto de hora de lectura (15, 30, 45, 1 h…) -----
+       Cuenta desde que abres el visor o activas la campana, aunque cambies de libro.
+       Igual que el cronómetro, se pausa si la pestaña no está visible. */
+    const REMINDER_STEP = 15 * 60;
+    const reminder = { on: false, sec: 0, next: REMINDER_STEP };
+    try { reminder.on = localStorage.getItem('visor_reminder') === '1'; } catch (_) {}
+
+    // Se guarda por pestaña: ir a la biblioteca y abrir otro libro no reinicia la cuenta
+    function saveReminderCount() {
+      try { sessionStorage.setItem('visor_reminder_count', JSON.stringify({ sec: reminder.sec, next: reminder.next })); } catch (_) {}
+    }
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('visor_reminder_count') || 'null');
+      if (saved && saved.next > 0) { reminder.sec = saved.sec; reminder.next = saved.next; }
+    } catch (_) {}
+
+    function resetReminder() {
+      reminder.sec = 0;
+      reminder.next = REMINDER_STEP;
+      saveReminderCount();
+    }
+
+    function reminderLabel(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.round((sec % 3600) / 60);
+      if (!h) return `${m} min`;
+      return m ? `${h} h ${m} min` : `${h} h`;
+    }
+
+    function sendReminder(sec) {
+      const body = `Llevas ${reminderLabel(sec)} de lectura`;
+      showToast('🔔 ' + body, 8000);
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const options = { body, tag: 'visor-lectura', renotify: true };
+      const viaWorker = () => navigator.serviceWorker && navigator.serviceWorker.getRegistration()
+        .then(r => r && r.showNotification('Visor', options)).catch(() => {});
+      try { new Notification('Visor', options); } catch (_) { viaWorker(); } // Android exige service worker
+    }
+
+    function tickReminder(delta) {
+      reminder.sec += delta;
+      saveReminderCount();
+      if (reminder.sec < reminder.next) return;
+      const reached = reminder.next;
+      reminder.next += REMINDER_STEP;
+      saveReminderCount();
+      if (reminder.on) sendReminder(reached);
+    }
+
+    function updateReminderButton() {
+      const b = document.getElementById('btn-reminder');
+      b.classList.toggle('active', reminder.on);
+      b.setAttribute('aria-pressed', String(reminder.on));
+      b.title = reminder.on ? 'Avisos cada 15 min: activados (clic para apagar)' : 'Avisarme cada 15 minutos de lectura';
+    }
+
+    async function toggleReminder() {
+      reminder.on = !reminder.on;
+      try { localStorage.setItem('visor_reminder', reminder.on ? '1' : '0'); } catch (_) {}
+      updateReminderButton();
+      if (!reminder.on) { showToast('Avisos apagados'); return; }
+      resetReminder();
+      let perm = 'Notification' in window ? Notification.permission : 'unsupported';
+      if (perm === 'default') {
+        try { perm = await Notification.requestPermission(); } catch (_) {}
+      }
+      showToast(perm === 'granted'
+        ? 'Te avisaré cada 15 min de lectura'
+        : 'Te avisaré cada 15 min solo dentro del visor (el navegador no permite notificaciones)', 4500);
+    }
+
+    document.getElementById('btn-reminder').addEventListener('click', toggleReminder);
+    updateReminderButton();
+
     // Reloj de 1 segundo: solo cuenta cuando hay un libro abierto y la pestaña está visible
     setInterval(() => {
       if (!state.pdfDoc || document.hidden) {
@@ -1428,6 +1510,7 @@
         state.readingTimeSec += delta;
         state.sessionTimeSec += delta;
         addDailyTime(delta);
+        tickReminder(delta);
         trackReadingProgress();
         if (Math.floor(state.readingTimeSec) % 10 === 0) {
           saveBookTimeNow();
