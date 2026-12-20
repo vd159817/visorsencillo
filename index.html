@@ -1105,6 +1105,16 @@
     .stat-detail { font-size: 13px !important; }
     .stat-row { font-size: 14px !important; }
 
+
+    /* Iconos y pequeños ajustes del panel de estadísticas */
+    .stat-ico { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .stat-since { font-size: 12px; text-transform: none; letter-spacing: 0; opacity: .8; }
+    .lib-clock { width: 12px; height: 12px; display: inline-block; vertical-align: -2px; margin-right: 3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #lib-stats-col #library-stats { overflow-y: auto !important; overflow-x: hidden; }
+    #lib-stats-col .daily-box { flex: 0 0 200px !important; }
+    #lib-stats-col .stats-breakdown { flex: 0 0 auto !important; overflow: visible !important; }
+    .lib-clock { }
+
     /* ===================== PANTALLA COMPLETA, SIN SCROLL DE PÁGINA ===================== */
     html, body { height: 100%; overflow: hidden; background-color: #1a1326; }
     body[data-lib="rosa"] { background-color: #ffe7f1; }
@@ -1390,6 +1400,17 @@
       }
     }
 
+    // Primer día con lectura registrada (desde cuándo cuenta el tiempo total)
+    function statsSinceLabel() {
+      try {
+        const log = JSON.parse(localStorage.getItem('visor_daily') || '{}') || {};
+        const keys = Object.keys(log).filter(k => Number(log[k]) > 0).sort();
+        if (!keys.length) return '';
+        const [y, m, d] = keys[0].split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch (_) { return ''; }
+    }
+
     function renderDailyChart() {
       let log = {};
       try { log = JSON.parse(localStorage.getItem('visor_daily') || '{}') || {}; } catch (_) {}
@@ -1474,9 +1495,9 @@
 
       grid.innerHTML = `
         <div class="stat-card">
-          <div class="stat-label">Tiempo total de lectura</div>
+          <div class="stat-label">Tiempo total de lectura${statsSinceLabel() ? ` <span class="stat-since">· desde ${statsSinceLabel()}</span>` : ''}</div>
           <div class="stat-val">${formatDuration(totalSec)}</div>
-          <div class="stat-detail">${items.length} ${items.length === 1 ? 'documento en biblioteca' : 'documentos en biblioteca'}</div>
+          <div class="stat-detail"><svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>${items.length} ${items.length === 1 ? 'documento en biblioteca' : 'documentos en biblioteca'}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Velocidad media</div>
@@ -1486,7 +1507,7 @@
         <div class="stat-card">
           <div class="stat-label">Progreso y anotaciones</div>
           <div class="stat-val">${completed} / ${items.length}</div>
-          <div class="stat-detail">Completados · ${totalNotes} subrayados/notas</div>
+          <div class="stat-detail"><svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Completados · ${totalNotes} subrayados/notas</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Libro más leído</div>
@@ -1527,6 +1548,7 @@
     }
 
     /* ===== Carpetas ===== */
+    var libLastLeft = null; // carpeta que se dejó con la flecha izquierda (la flecha derecha la reabre)
     var libFolderId = (function () { try { return localStorage.getItem('visor_lib_folder') || null; } catch (_) { return null; } })();
 
     function getFolders() {
@@ -1743,7 +1765,8 @@
         const pt = document.createElement('div');
         pt.className = 'lib-prog-text';
         const leftTxt = epubPct !== null ? `${epubPct}% leído` : (it.lastPage && it.numPages ? `Pág. ${it.lastPage}/${it.numPages}` : '');
-        const rightTxt = sec > 0 ? `⏱ ${formatDuration(sec, true)}` : '';
+        const clockIco = '<svg class="lib-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg>';
+        const rightTxt = `${clockIco}${formatDuration(sec, true) || '0m'}`;
         pt.innerHTML = `<span>${leftTxt}</span><span class="lib-time-tag">${rightTxt}</span>`;
 
         const bar = document.createElement('div');
@@ -1997,7 +2020,19 @@
           e.stopImmediatePropagation();
           libSearchEl.value = '';
           libSearchEl.blur();
+          libLastLeft = libFolderId;
           setLibFolder(null);
+        }
+        return;
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.key === 'ArrowRight') {
+        if (typing) return;
+        if (!libFolderId && libLastLeft && getFolders().some(f => f.id === libLastLeft)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const back = libLastLeft;
+          libLastLeft = null;
+          setLibFolder(back);
         }
         return;
       }
