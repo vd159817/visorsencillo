@@ -1016,9 +1016,149 @@
     #config-menu button.on { border-color: #c4a7ff; background: rgba(157,114,255,0.18); }
     #config-menu i { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
     @media (prefers-reduced-motion: reduce) { #lib-ambient::before, #lib-ambient::after { animation: none !important; } }
+
+    /* ===================== REDISEÑO: bento, tema rosa con vidrio, fotos y letra más grande ===================== */
+    body[data-lib] { --glass: rgba(255,255,255,0.07); --glass-edge: rgba(255,255,255,0.14); --glass-shadow: 0 16px 40px rgba(0,0,0,0.35); --ink: #f4f4f5; --ink2: #a1a1aa; }
+    body[data-lib="rosa"] {
+      --bg: linear-gradient(160deg, #ffd6e8 0%, #ffe7f1 38%, #fff0c8 72%, #ffe2a0 100%);
+      --rgb: 224,119,159; --acc: #e0779f; --acc2: #e8a94a;
+      --glass: rgba(255,255,255,0.45); --glass-edge: rgba(255,255,255,0.85); --glass-shadow: 0 12px 34px rgba(224,119,159,0.22);
+      --ink: #4a2f3d; --ink2: #8a6474;
+    }
+    body[data-lib="espacial"] { --glass: rgba(255,255,255,0.07); --glass-edge: rgba(255,255,255,0.16); }
+
+    /* Tema rosa: texto oscuro, sin decoración de estrellas */
+    body[data-lib="rosa"] #lib-ambient { display: none; }
+    body[data-lib="rosa"], body[data-lib="rosa"] #empty-state { color: var(--ink); }
+    body[data-lib="rosa"] .lib-title, body[data-lib="rosa"] .lib-name, body[data-lib="rosa"] .lib-empty,
+    body[data-lib="rosa"] #library-count, body[data-lib="rosa"] .stats-title, body[data-lib="rosa"] .stats-sub,
+    body[data-lib="rosa"] .stats-breakdown-head, body[data-lib="rosa"] .daily-head, body[data-lib="rosa"] .stat-label,
+    body[data-lib="rosa"] .stat-val, body[data-lib="rosa"] .stat-detail, body[data-lib="rosa"] .stat-row,
+    body[data-lib="rosa"] .lib-search, body[data-lib="rosa"] .lib-chip { color: var(--ink) !important; }
+    body[data-lib="rosa"] .lib-prog-text { color: var(--ink2) !important; }
+    body[data-lib="rosa"] .lib-chip, body[data-lib="rosa"] .lib-search { background: rgba(255,255,255,0.55) !important; border-color: rgba(255,255,255,0.9) !important; }
+    body[data-lib="rosa"] .stat-card { background: rgba(255,255,255,0.5) !important; border-color: rgba(255,255,255,0.9) !important; }
+    body[data-lib="rosa"] .lib-kbd { color: var(--ink2); border-color: rgba(138,100,116,0.35); }
+    body[data-lib="rosa"] #config-menu { background: rgba(255,255,255,0.85); color: var(--ink); }
+
+    /* Foto de fondo (rosa y morado): se aplica encima del degradado del tema */
+    body[data-lib].lib-photo {
+      background-image: linear-gradient(rgba(20,10,30,0.18), rgba(20,10,30,0.18)), var(--lib-photo);
+      background-size: cover; background-position: center; background-attachment: fixed;
+    }
+    body[data-lib="rosa"].lib-photo { background-image: linear-gradient(rgba(255,240,248,0.16), rgba(255,240,248,0.16)), var(--lib-photo); }
+    body[data-lib="rosa"].lib-photo .bento-box, body[data-lib="rosa"].lib-photo #lib-hero .hero-card, body[data-lib="rosa"].lib-photo #library-stats { background: rgba(255,255,255,0.74) !important; }
+
+    /* Paneles de vidrio: bento, héroe y estadísticas */
+    .bento-box, #lib-hero .hero-card, #library-stats {
+      background: var(--glass) !important;
+      border: 1px solid var(--glass-edge) !important;
+      backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px;
+    }
+    #config-menu button[hidden] { display: none !important; }
+
+    /* Último libro abierto, arriba */
+    #lib-hero { margin: 6px 0 18px; }
+    #lib-hero[hidden] { display: none; }
+    .hero-card { display: flex; gap: 24px; align-items: center; padding: 20px; cursor: pointer; transition: transform .2s ease; }
+    .hero-card:hover { transform: translateY(-2px); }
+    .hero-cover { flex: 0 0 auto; width: 128px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,0.3); }
+    .hero-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .hero-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+    .hero-title { font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hero-prog { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--ink2); }
+    .hero-bar { height: 7px; max-width: 460px; border-radius: 999px; background: rgba(127,127,127,0.22); overflow: hidden; }
+    .hero-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+    .hero-btn { align-self: flex-start; margin-top: 4px; font-size: 15px; font-weight: 600; padding: 8px 18px; border-radius: 999px; color: #fff; background: linear-gradient(120deg, var(--acc), var(--acc2)); }
+
+    /* Bento: estadísticas a la izquierda; carpetas arriba a la derecha y libros sueltos abajo */
+    #lib-body { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+    #lib-body.single { grid-template-columns: minmax(0, 1fr); }
+    #lib-body.single #lib-stats-col { display: none; }
+    #lib-stats-col #library-stats { margin: 0; max-width: none; width: 100%; padding: 18px; }
+    #lib-stats-col .stats-grid { grid-template-columns: 1fr !important; }
+    #lib-stats-col .stat-val { font-size: 24px !important; }
+    #library-strip.bento { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .bento-box { padding: 18px; }
+    .bento-label { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 14px; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--lib-w, 150px), 1fr)); gap: 16px; }
+    .bento-grid .lib-card { width: auto; min-width: 0; }
+    @media (max-width: 900px) { #lib-body { grid-template-columns: minmax(0, 1fr); } }
+
+    /* Letra más grande y legible */
+    #library-section { font-size: 15px; }
+    .lib-chip { font-size: 14px !important; padding: 6px 14px !important; }
+    .lib-title { font-size: 15px !important; }
+    .lib-search { font-size: 15px !important; }
+    #library-count { font-size: 14px !important; }
+    .lib-name, .lib-grid .lib-name { font-size: 15px !important; }
+    .lib-prog-text { font-size: 13px !important; }
+    .lib-badge { font-size: 12px !important; }
+    .lib-empty { font-size: 15px !important; }
+    #library-stats { font-size: 14px; }
+    .stats-title, .stats-sub, .daily-head, .stats-breakdown-head { font-size: 14px !important; }
+    .stat-label { font-size: 13px !important; }
+    .stat-val { font-size: 28px !important; }
+    .stat-detail { font-size: 13px !important; }
+    .stat-row { font-size: 14px !important; }
+
+    /* ===================== PANTALLA COMPLETA, SIN SCROLL DE PÁGINA ===================== */
+    html, body { height: 100%; overflow: hidden; background-color: #1a1326; }
+    body[data-lib="rosa"] { background-color: #ffe7f1; }
+    #viewport { overflow: hidden !important; height: 100vh; width: 100vw; }
+    #empty-state {
+      max-width: none !important; width: 100%; height: 100vh; box-sizing: border-box;
+      padding: 16px 22px 18px !important; display: flex; flex-direction: column; min-height: 0;
+    }
+    #library-section { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; }
+    .lib-toolbar { margin: 0 2px 12px !important; }
+    #lib-hero { margin: 0 0 14px; flex: 0 0 auto; }
+    .hero-card { padding: 14px 18px; gap: 20px; }
+    .hero-cover { width: 96px; }
+    .hero-title { font-size: 26px; }
+    /* Sin márgenes laterales: ocupa todo el ancho y alto de la ventana */
+    #viewport { padding: 0 !important; margin: 0 !important; }
+    #empty-state { margin: 0 !important; }
+    /* La fila de la cuadrícula toma exactamente el alto disponible (no crece con el contenido) */
+    #lib-body { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr); gap: 14px; align-items: stretch; }
+    #lib-stats-col { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+    #lib-stats-col #library-stats {
+      flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 16px !important;
+    }
+    #lib-stats-col .stats-header { flex: 0 0 auto; }
+    #lib-stats-col .stat-card, #lib-stats-col .stat-row { min-width: 0; }
+    #lib-stats-col .stat-val { font-size: 20px !important; overflow-wrap: anywhere; line-height: 1.2; }
+    #lib-stats-col .stat-card { padding: 12px 14px !important; }
+    #lib-stats-col .stats-grid { gap: 10px !important; flex: 0 0 auto; }
+    /* La gráfica diaria se encoge para no empujar el desglose ni encimarse con él */
+    #lib-stats-col .daily-box { flex: 0 0 190px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin: 10px 0; }
+    #lib-stats-col #daily-chart { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    #lib-stats-col .daily-col { min-height: 0; }
+    #lib-stats-col .daily-track { flex: 1 1 0; height: auto; min-height: 24px; }
+    #lib-stats-col .stats-breakdown { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+    #library-strip.bento { flex: 1 1 auto; min-height: 0; min-width: 0; height: 100%; display: flex; flex-direction: column; gap: 14px; }
+    #library-strip.bento > .bento-box { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    #library-strip.bento > .bento-folders { flex: 0 0 auto; }
+    #library-strip.bento > .bento-books { flex: 1 1 0; }
+    #library-strip.bento > .bento-box > .bento-grid { min-height: 0; }
+    #library-strip.bento > .bento-books > .bento-grid { flex: 1 1 auto; overflow-y: auto; align-content: start; padding: 4px 6px 6px; }
+    .bento-box { padding: 14px 16px; }
+    .bento-label { margin-bottom: 10px; }
+    .bento-grid { gap: 14px; }
+    /* Nombres y textos largos no se salen de su caja */
+    .lib-name, .lib-grid .lib-name { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .lib-prog-text { overflow: hidden; }
+    .hero-info, .hero-title { min-width: 0; }
+    .stat-label, .stat-detail, .stats-title, .stats-sub { overflow-wrap: anywhere; }
+    @media (max-width: 900px) {
+      #lib-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    }
   </style>
 </head>
-<body data-theme="black" data-lib="espacial">
+<body data-theme="black" data-lib="lila">
 
   <div id="notes-popup" role="dialog" aria-label="Subrayados y comentarios">
     <div class="np-card">
@@ -1037,10 +1177,10 @@
 
   <div id="config-menu" hidden>
     <p>Tema de la biblioteca</p>
-    <button type="button" data-lib-theme="espacial"><i style="background:linear-gradient(135deg,#1d0f45,#7c4dff,#c026d3)"></i>Morado espacial</button>
+    <button type="button" data-lib-theme="rosa"><i style="background:linear-gradient(135deg,#ffd6e8,#fff0c8,#ffe2a0)"></i>Rosa claro</button>
     <button type="button" data-lib-theme="lila"><i style="background:linear-gradient(135deg,#8b9cf9,#c9a7ff,#f0abfc)"></i>Lila</button>
-    <button type="button" data-lib-theme="gris"><i style="background:linear-gradient(135deg,#37333f,#8e86ad,#d8d3ea)"></i>Grisecito</button>
-    <button type="button" data-lib-theme="clasico"><i style="background:linear-gradient(135deg,#09090b,#0ea5e9)"></i>Clásico</button>
+    <button type="button" id="lib-bg-upload" hidden><i style="background:linear-gradient(135deg,#f9a8d4,#fde68a)"></i>Subir foto de fondo…</button>
+    <button type="button" id="lib-bg-clear" hidden><i style="background:#e5e7eb"></i>Quitar foto de fondo</button>
   </div>
 
   <main id="viewport" class="mode-horizontal">
@@ -1065,9 +1205,9 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.35a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04z"/></svg>
           </button>
         </div>
-        <div id="library-strip" class="lib-grid"></div>
-      </div>
-
+        <div id="lib-hero" hidden></div>
+        <div id="lib-body">
+          <div id="lib-stats-col">
       <!-- Panel de estadísticas de lectura en la parte inferior -->
       <section id="library-stats" class="hidden" aria-label="Estadísticas de lectura">
         <div class="stats-header">
@@ -1084,6 +1224,11 @@
         </div>
         <div class="stats-breakdown" id="stats-breakdown"></div>
       </section>
+          </div>
+          <div id="library-strip" class="lib-grid"></div>
+        </div>
+      </div>
+
     </div>
   </main>
 
@@ -1103,7 +1248,7 @@
       '5': { name: 'Verde',    hex: '#00E676', rgb: [0, 0.902, 0.463] }
     };
 
-    const VISOR = 'visor.html';
+    const VISOR = 'visor-pdf.html'; // los EPUB se redirigen solo a visor-epub.html
     // Estado mínimo: aquí nunca hay un documento abierto
     const state = { pdfDoc: null, docFingerprint: null, fileName: '', epubReflow: false, annotations: { highlights: [], comments: [], freeTexts: [] } };
 
@@ -1614,6 +1759,54 @@
       return card;
     }
 
+    // Caja tipo bento: título con conteo y una cuadrícula de tarjetas
+    function makeBentoBox(title, count) {
+      const box = document.createElement('div');
+      box.className = 'bento-box';
+      const label = document.createElement('div');
+      label.className = 'bento-label';
+      const a = document.createElement('span'); a.textContent = title;
+      const b = document.createElement('span'); b.textContent = count;
+      label.append(a, b);
+      const grid = document.createElement('div');
+      grid.className = 'bento-grid';
+      box.append(label, grid);
+      return { box, grid };
+    }
+
+    // Último libro abierto, arriba del todo, para seguir leyendo de un clic
+    function renderHero(items, show) {
+      const hero = document.getElementById('lib-hero');
+      hero.innerHTML = '';
+      if (!show || !items.length) { hero.hidden = true; return; }
+      const it = items[0];
+      hero.hidden = false;
+      const card = document.createElement('div');
+      card.className = 'hero-card';
+      card.title = it.name;
+      const cover = document.createElement('div');
+      cover.className = 'hero-cover';
+      const img = document.createElement('img');
+      img.src = it.thumb || ''; img.alt = '';
+      cover.appendChild(img);
+      const info = document.createElement('div');
+      info.className = 'hero-info';
+      const lab = document.createElement('div'); lab.className = 'hero-label'; lab.textContent = 'Seguir leyendo · último libro abierto';
+      const title = document.createElement('div'); title.className = 'hero-title'; title.textContent = it.name.replace(/\.(pdf|epub)$/i, '');
+      const epubPct = (it.type === 'epub' && typeof it.lastFrac === 'number') ? Math.round(it.lastFrac * 100) : null;
+      const pct = epubPct !== null ? epubPct : (it.lastPage && it.numPages ? Math.min(100, Math.round((it.lastPage / it.numPages) * 100)) : 0);
+      const sec = getEffectiveItemTime(it);
+      const prog = document.createElement('div'); prog.className = 'hero-prog';
+      prog.textContent = `${pct}% leído` + (sec > 0 ? ` · ⏱ ${formatDuration(sec, true)}` : '');
+      const bar = document.createElement('div'); bar.className = 'hero-bar';
+      const fill = document.createElement('i'); fill.style.width = pct + '%'; bar.appendChild(fill);
+      const btn = document.createElement('span'); btn.className = 'hero-btn'; btn.textContent = 'Continuar leyendo →';
+      info.append(lab, title, prog, bar, btn);
+      card.append(cover, info);
+      card.addEventListener('click', () => openFromLibrary(it.id));
+      hero.appendChild(card);
+    }
+
     function makeFolderCard(folder, docs) {
       const card = document.createElement('div');
       card.className = 'lib-card';
@@ -1692,6 +1885,10 @@
         head.innerHTML = '';
         strip.dataset.dir = libDir;
         libDir = '';
+        const defaultView = !libFolderId && !normText((libSearchEl.value || '').trim());
+        strip.classList.toggle('bento', defaultView);
+        document.getElementById('lib-body').classList.toggle('single', !defaultView);
+        renderHero(items, defaultView);
 
         document.getElementById('empty-state').classList.toggle('in-folder', !!libFolderId);
         renderLibraryStats(items);
@@ -1756,8 +1953,17 @@
           parts.push(plural(loose.length, ' archivo suelto', ' archivos sueltos'));
           countEl.textContent = parts.join(' · ');
 
-          folders.forEach(f => add(makeFolderCard(f, items.filter(it => it.folderId === f.id))));
-          loose.forEach(it => add(makeDocCard(it)));
+          const place = (grid, el) => { el.style.setProperty('--i', Math.min(n++, 28)); grid.appendChild(el); };
+          if (folders.length) {
+            const fBox = makeBentoBox('Carpetas', folders.length);
+            fBox.box.classList.add('bento-folders');
+            strip.appendChild(fBox.box);
+            folders.forEach(f => place(fBox.grid, makeFolderCard(f, items.filter(it => it.folderId === f.id))));
+          }
+          const bBox = makeBentoBox('Sin carpeta', loose.length);
+          bBox.box.classList.add('bento-books');
+          strip.appendChild(bBox.box);
+          loose.forEach(it => place(bBox.grid, makeDocCard(it)));
         }
       } catch (e) {
         console.warn('Biblioteca no disponible:', e);
@@ -2207,11 +2413,66 @@
       const btn = document.getElementById('btn-config');
       const menu = document.getElementById('config-menu');
       const opts = Array.from(menu.querySelectorAll('[data-lib-theme]'));
+      const PHOTO_THEMES = ['rosa', 'lila'];
+      const photoBtns = [document.getElementById('lib-bg-upload'), document.getElementById('lib-bg-clear')];
+      const applyPhoto = (name) => {
+        let url = null;
+        if (PHOTO_THEMES.includes(name)) { try { url = localStorage.getItem('visor_lib_bg_' + name); } catch (_) {} }
+        document.body.classList.toggle('lib-photo', !!url);
+        if (url) document.documentElement.style.setProperty('--lib-photo', `url("${url}")`);
+        else document.documentElement.style.removeProperty('--lib-photo');
+        photoBtns.forEach(b => { b.hidden = !PHOTO_THEMES.includes(name); });
+      };
       const apply = (name) => {
-        if (!opts.some(o => o.dataset.libTheme === name)) name = 'espacial';
+        if (!opts.some(o => o.dataset.libTheme === name)) name = 'lila';
         document.body.dataset.lib = name;
         opts.forEach(o => o.classList.toggle('on', o.dataset.libTheme === name));
+        applyPhoto(name);
       };
+      // Foto de fondo: se reduce a 1920 px y se guarda por tema (solo en este navegador)
+      const resizeImage = (file, max = 1920) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      const bgInput = document.createElement('input');
+      bgInput.type = 'file'; bgInput.accept = 'image/*'; bgInput.hidden = true;
+      document.body.appendChild(bgInput);
+      document.getElementById('lib-bg-upload').addEventListener('click', () => bgInput.click());
+      bgInput.addEventListener('change', async () => {
+        const f = bgInput.files[0];
+        bgInput.value = '';
+        if (!f) return;
+        const theme = document.body.dataset.lib;
+        try {
+          const url = await resizeImage(f);
+          localStorage.setItem('visor_lib_bg_' + theme, url);
+          applyPhoto(theme);
+          showToast('Foto de fondo guardada');
+        } catch (e) {
+          showToast('No se pudo guardar la foto (¿demasiado grande?)');
+        }
+        menu.hidden = true;
+      });
+      document.getElementById('lib-bg-clear').addEventListener('click', () => {
+        const theme = document.body.dataset.lib;
+        try { localStorage.removeItem('visor_lib_bg_' + theme); } catch (_) {}
+        applyPhoto(theme);
+        showToast('Foto quitada');
+        menu.hidden = true;
+      });
       let saved = null;
       try { saved = localStorage.getItem('visor_lib_theme'); } catch (_) {}
       apply(saved);
