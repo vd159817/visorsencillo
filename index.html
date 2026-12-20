@@ -1923,8 +1923,8 @@
           const folder = folders.find(f => f.id === libFolderId);
           const back = document.createElement('button');
           back.className = 'lib-chip';
-          back.innerHTML = '‹ Biblioteca<span class="lib-kbd">Ctrl ←</span>';
-          back.title = 'Volver (Ctrl + ←). También puedes soltar aquí un libro para sacarlo de la carpeta';
+          back.innerHTML = '‹ Biblioteca<span class="lib-kbd">←</span>';
+          back.title = 'Volver (←). También puedes soltar aquí un libro para sacarlo de la carpeta';
           back.addEventListener('click', () => setLibFolder(null));
           attachDrop(back, null);
           const t = document.createElement('span');
@@ -1990,7 +1990,7 @@
       const inSearch = active === libSearchEl;
       const typing = isUserTyping();
 
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key === 'ArrowLeft') {
+      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.key === 'ArrowLeft') {
         if (typing && !(inSearch && !libSearchEl.value)) return;
         if (libFolderId) {
           e.preventDefault();

@@ -208,6 +208,7 @@
       state.sessionPagesVisited = new Set([state.currentPage || 1]);
       state.sessionStartFrac = state.epubReflow ? (state.epubFrac || 0) : null;
       state.lastTickAt = Date.now();
+      autoStartReminder();
     }
 
     function resetReadingStats() {
@@ -371,6 +372,28 @@
       }
       showToast(perm === 'granted'
         ? 'Te avisaré cada 15 min de lectura'
+        : 'Te avisaré cada 15 min solo dentro del visor (el navegador no permite notificaciones)', 4500);
+    }
+
+    // Al abrir cualquier libro (PDF o EPUB) el aviso se activa solo y manda el aviso de confirmación
+    async function autoStartReminder() {
+      if (!state.pdfDoc) return;
+      reminder.on = true;
+      try { localStorage.setItem('visor_reminder', '1'); } catch (_) {}
+      updateReminderButton();
+      resetReminder();
+      let perm = 'Notification' in window ? Notification.permission : 'unsupported';
+      if (perm === 'default') {
+        try { perm = await Notification.requestPermission(); } catch (_) {}
+      }
+      const body = 'Te avisaré cada 15 min de lectura';
+      if (perm === 'granted') {
+        const options = { body, tag: 'visor-lectura', renotify: true };
+        try { new Notification('Visor', options); }
+        catch (_) { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.showNotification('Visor', options)).catch(() => {}); }
+      }
+      showToast(perm === 'granted'
+        ? body
         : 'Te avisaré cada 15 min solo dentro del visor (el navegador no permite notificaciones)', 4500);
     }
 
