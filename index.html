@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Biblioteca — Visor PDF & EPUB</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0779f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/><path d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/></svg>" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1114,6 +1115,16 @@
     #lib-stats-col .daily-box { flex: 0 0 200px !important; }
     #lib-stats-col .stats-breakdown { flex: 0 0 auto !important; overflow: visible !important; }
     .lib-clock { }
+    /* Todo el panel de estadísticas a la vista: tarjetas y gráfica compactas; solo la lista de libros puede desplazarse */
+    #lib-stats-col #library-stats { overflow: hidden !important; }
+    #lib-stats-col .stat-card { padding: 8px 12px !important; }
+    #lib-stats-col .stat-val { font-size: 18px !important; }
+    #lib-stats-col .stat-label { font-size: 12px !important; }
+    #lib-stats-col .stat-detail { font-size: 12px !important; }
+    #lib-stats-col .stats-grid { gap: 8px !important; }
+    #lib-stats-col .stats-header { margin-bottom: 4px !important; }
+    #lib-stats-col .daily-box { flex: 0 0 150px !important; margin: 6px 0 !important; }
+    #lib-stats-col .stats-breakdown { flex: 1 1 0 !important; min-height: 0 !important; overflow-y: auto !important; margin-top: 8px !important; padding-top: 8px !important; }
 
     /* ===================== PANTALLA COMPLETA, SIN SCROLL DE PÁGINA ===================== */
     html, body { height: 100%; overflow: hidden; background-color: #1a1326; }
@@ -1127,6 +1138,16 @@
     .lib-toolbar { margin: 0 2px 12px !important; }
     #lib-hero { margin: 0 0 14px; flex: 0 0 auto; }
     .hero-card { padding: 14px 18px; gap: 20px; }
+    /* Último libro más compacto para que quepan todas las estadísticas */
+    .hero-card { padding: 8px 14px !important; gap: 14px !important; align-items: center; }
+    .hero-cover { width: 52px !important; border-radius: 10px !important; }
+    .hero-info { gap: 3px !important; }
+    .hero-label { font-size: 11px !important; }
+    .hero-title { font-size: 19px !important; }
+    .hero-prog { font-size: 13px !important; }
+    .hero-bar { height: 4px !important; max-width: 320px !important; }
+    .hero-btn { font-size: 13px !important; padding: 4px 12px !important; margin-top: 2px !important; }
+    #lib-hero { margin: 0 0 10px !important; }
     .hero-cover { width: 96px; }
     .hero-title { font-size: 26px; }
     /* Sin márgenes laterales: ocupa todo el ancho y alto de la ventana */
