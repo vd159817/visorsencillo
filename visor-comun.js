@@ -483,19 +483,23 @@
       clearTimeout(state.hudTimer);
       topHud.classList.add('hud-hidden');
       pagePill.classList.add('hud-hidden');
+      const epPanel = document.getElementById('epub-panel');
+      if (epPanel) epPanel.classList.add('hud-hidden');
       document.documentElement.classList.add('cursor-idle');
     }
 
-    // Los ajustes del EPUB (#epub-panel) ya no se ocultan solos: se pliegan con su botón ‹
     function revealHud() {
       topHud.classList.remove('hud-hidden');
       pagePill.classList.remove('hud-hidden');
+      const epPanel = document.getElementById('epub-panel');
+      if (epPanel) epPanel.classList.remove('hud-hidden');
       document.documentElement.classList.remove('cursor-idle');
       clearTimeout(state.hudTimer);
       state.hudTimer = setTimeout(() => {
         if (!commentModal.classList.contains('flex') && !exportModal.classList.contains('flex') && !state.selectedFreeTextId) {
           topHud.classList.add('hud-hidden');
           pagePill.classList.add('hud-hidden');
+          if (epPanel) epPanel.classList.add('hud-hidden');
           document.documentElement.classList.add('cursor-idle');
         }
       }, 3200);
