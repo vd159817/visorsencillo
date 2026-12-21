@@ -576,3 +576,6 @@
     #notes-popup .np-btn.alt:hover { background: rgba(255,255,255,0.13); }
     mark.ehl.flash { outline: 2px solid #38bdf8; outline-offset: 1px; transition: outline-color .4s; }
 
+
+/* El cursor se oculta junto con las barras y vuelve al mover el ratón */
+html.cursor-idle, html.cursor-idle * { cursor: none !important; }

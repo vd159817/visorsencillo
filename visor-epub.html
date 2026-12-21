@@ -381,6 +381,10 @@
         <span>Color del texto</span><input type="color" id="k-color" value="#222222"><button class="ep-btn" id="k-color-auto" title="Usar el color del tema">Auto</button>
         <span>Color de fondo</span><input type="color" id="k-bg" value="#ffffff"><button class="ep-btn" id="k-bg-auto" title="Usar el fondo del tema">Auto</button>
       </div>
+      <div class="ep-row" style="display:flex;gap:6px">
+        <button class="ep-btn" id="ep-save-preset" style="flex:1" title="Guardar los ajustes actuales como Configuración 1">Guardar Config. 1</button>
+        <button class="ep-btn" id="ep-load-preset" style="flex:1" title="Aplicar la Configuración 1 guardada">Usar Config. 1</button>
+      </div>
       <div class="ep-row"><button class="ep-btn" id="ep-reset" style="width:100%">Restablecer ajustes</button></div>
     </div>
   </aside>
@@ -1175,6 +1179,29 @@
         syncEpubPanel();
         applyEpubPrefs(true);
       });
+
+      // Configuración guardada (plantilla 1): se guarda en este navegador
+      const PRESET_KEY = 'visor_epub_preset_1';
+      const saveBtn = document.getElementById('ep-save-preset');
+      const loadBtn = document.getElementById('ep-load-preset');
+      const refreshPresetBtns = () => { loadBtn.disabled = !localStorage.getItem(PRESET_KEY); };
+      saveBtn.addEventListener('click', () => {
+        try { localStorage.setItem(PRESET_KEY, JSON.stringify(epubPrefs)); } catch (_) {}
+        refreshPresetBtns();
+        const old = saveBtn.textContent;
+        saveBtn.textContent = 'Guardada ✓';
+        setTimeout(() => { saveBtn.textContent = old; }, 1500);
+      });
+      loadBtn.addEventListener('click', () => {
+        let p = null;
+        try { p = JSON.parse(localStorage.getItem(PRESET_KEY) || 'null'); } catch (_) {}
+        if (!p) return;
+        epubPrefs = Object.assign({}, EPUB_DEFAULTS, p);
+        saveEpubPrefs();
+        syncEpubPanel();
+        applyEpubPrefs(true);
+      });
+      refreshPresetBtns();
 
       const colBtn = document.getElementById('ep-collapse');
       colBtn.addEventListener('click', () => {
